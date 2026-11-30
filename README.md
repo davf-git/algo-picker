@@ -9,7 +9,8 @@ A one-page tool for splitting a group of players into two sides for a kickabout.
    - Tap one player, then another, to swap the two.
    - **Shuffle** makes new random sides. **Undo** steps back.
    - Tap a side's name to rename it.
-4. Press **Share to WhatsApp**. Names are shuffled within each side, so the order gives nothing away about who was picked first. Copy the text, or open it straight in WhatsApp.
+   - **Rate** (on the player list) marks players green for high, white for average or unrated, amber for low. Ratings show as dots and a tally per side, are kept in your browser only, and never appear in the shared text. The eye button hides them.
+4. Press **Share**, choose who picked the teams, then **Copy** and paste into the group chat. Names are shuffled within each side, so the order gives nothing away about who was picked first. Team names come out bold in WhatsApp and the picker's name is added at the end.
 
 ## How it works
 
