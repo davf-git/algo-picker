@@ -80,6 +80,8 @@ h1{margin-bottom:10px}
 .mini.eye{padding:0;width:38px;height:38px;flex:none;display:inline-flex;align-items:center;justify-content:center}
 .eye svg{display:block;flex:none;width:20px;height:20px}
 .sumbar .btns{display:flex;gap:6px;flex:none}
+.mini.danger{color:var(--bal-0,#B23C30)}
+.mini.danger.arm{background:#B23C30;border-color:#B23C30;color:var(--on-fill)}
 .quick .done{color:var(--on-fill);background:var(--link);border-color:var(--link)}
 .addrow{display:flex;gap:8px;align-items:stretch}
 .addrow textarea{min-height:46px;height:46px;flex:1}
@@ -192,7 +194,8 @@ body.dragging,body.dragging *{cursor:grabbing!important}
       <button class="mini" id="selNone">Clear</button>
       <button class="mini" id="rateBtn">Rate</button>
       <button class="mini" id="editList">Edit list</button>
-      <button class="mini" id="resetList" hidden>Start over with the starting list</button>
+      <button class="mini" id="resetList" hidden>Revert to test names</button>
+      <button class="mini danger" id="deleteAll" hidden>Delete all</button>
     </div>
     <div class="legend" id="legend" hidden><span><i class="dot rh"></i>High</span><span><i class="dot ra"></i>Average or unrated</span><span><i class="dot rl"></i>Low</span></div>
     <div class="chips" id="chips" role="group" aria-label="Players"></div>
@@ -312,7 +315,8 @@ function countLine(){
   $('legend').hidden = !rating;
   $('rateBtn').textContent = rating ? 'Done' : 'Rate';
   $('rateBtn').classList.toggle('done', rating);
-  $('resetList').hidden = !editingList;
+  $('resetList').hidden = $('deleteAll').hidden = !editingList;
+  disarm();
   $('editList').textContent = editingList ? 'Done' : 'Edit list';
   $('editList').classList.toggle('done', editingList);
 }
@@ -341,10 +345,21 @@ $('selAll').onclick = () => { ROSTER.forEach(n => PICK.add(n)); chipsHtml(); sav
 $('selNone').onclick = () => { PICK.clear(); chipsHtml(); save(); };
 $('editList').onclick = () => { editingList = !editingList; rating = false; chipsHtml(); };
 $('rateBtn').onclick = () => { rating = !rating; editingList = false; chipsHtml(); if (!rating) render(); };
-/* Start over: starting list and selection back, current sides cleared */
+/* Revert: test names and selection back, current sides cleared */
 $('resetList').onclick = () => {
   ROSTER = DEFAULT.slice(); PICK = new Set(DEFAULT_PICK); S = {a:[], b:[], bench:[]}; hist = []; sel = null; editingList = false;
-  render(); enterPlayers(); chipsHtml(DEFAULT); setStep(1); save(); toast('Starting list restored');
+  render(); enterPlayers(); chipsHtml(DEFAULT); setStep(1); save(); toast('Test names restored');
+};
+/* Delete all: empties the list and clears the sides. Needs a second tap within 3 seconds. */
+let armT;
+function disarm(){ clearTimeout(armT); const d = $('deleteAll'); d.classList.remove('arm'); d.textContent = 'Delete all'; }
+$('deleteAll').onclick = () => {
+  const d = $('deleteAll');
+  if (!d.classList.contains('arm')) { d.classList.add('arm'); d.textContent = 'Tap again to delete all'; clearTimeout(armT); armT = setTimeout(disarm, 3000); return; }
+  disarm();
+  ROSTER = []; PICK = new Set(); S = {a:[], b:[], bench:[]}; hist = []; sel = null; editingList = false;
+  render(); enterPlayers(); setStep(1); save(); toast('All players deleted');
+  $('names').focus();
 };
 /* Add: known names (any case) are selected; new ones join the list, selected */
 function addNames(){
