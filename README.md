@@ -1,0 +1,24 @@
+# Team Picker
+
+A one-page tool for splitting a group of players into two sides for a kickabout.
+
+1. Tap names in the player list to select who's playing. To add players, type or paste names (commas or new lines) and press **Add**. Names already in the list get selected, and new ones are added and selected. **Edit list** removes names. The starting list is in `players.js`.
+2. Press **Make teams** to split them at random.
+3. Adjust the sides:
+   - Drag a player by the grip (the six dots) to move them to the other side, to a different spot, or to the bench.
+   - Tap one player, then another, to swap the two.
+   - **Shuffle** makes new random sides. **Undo** steps back.
+   - Tap a side's name to rename it.
+4. Press **Share to WhatsApp**. Names are shuffled within each side, so the order gives nothing away about who was picked first. Copy the text, or open it straight in WhatsApp.
+
+## How it works
+
+It's a static page with no build step, framework or server: `index.html` holds the app and `players.js` holds the starting list. Names stay in the browser that's using it: the player list, selection and sides are saved in that browser's local storage, so a reload keeps them, and nothing is sent anywhere. The starting list is part of the page, so anyone who opens it can see those names. The only outside request is for the Inter font from Google Fonts.
+
+## Hosting on GitHub Pages
+
+In the repo, go to **Settings → Pages**, set the source to **Deploy from a branch**, then pick `main` and `/ (root)`. The site will appear at `https://<user>.github.io/<repo>/`.
+
+## Changing the starting list
+
+Edit `players.js`. Each name goes in quotes followed by a comma, and `PRESELECT` sets how many names from the top of the list are ticked on a first visit. Anyone who has used the app before keeps their own saved list until they tap **Edit list → Start over with the starting list**.

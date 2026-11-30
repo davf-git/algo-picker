@@ -1,0 +1,50 @@
+/* Team Picker starting list.
+   One name per line, in quotes, each followed by a comma. Short names work best.
+   The first PRESELECT names are ticked on a first visit, so Make teams works straight away. */
+
+window.PRESELECT = 16;
+
+window.PLAYERS = [
+  'Tango',
+  'Cheeks',
+  'Dave V',
+  'Rich',
+  'Stu',
+  'SMorls',
+  'Mash',
+  'Chiv',
+  'Dav',
+  'Dan',
+  'Ryno',
+  'Chuck',
+  'Talls',
+  'Jas',
+  'Zibi',
+  'Bison',
+  'Dog',
+  'Johnnie F',
+  'Coz',
+  'Callum',
+  'Wes',
+  'Seagrove',
+  'Swiss',
+  'notty',
+  'Leggey',
+  'Rob',
+  'Diz',
+  'Traffie',
+  'Carl',
+  'Krystian',
+  'Snooky',
+  'Mono Jonno',
+  'Mickey Eds',
+  'Rick',
+  'Roy',
+  'Bullet',
+  'Palace',
+  'Ste',
+  'Nad',
+  'Oz',
+  'Dalts',
+  'Charlie'
+];

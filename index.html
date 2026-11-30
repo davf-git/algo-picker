@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Picker</title>
+<meta name="description" content="Paste a list of players, split them into two sides, adjust by hand, and copy a shuffled team sheet for WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a plain matchday tool, TeemEzy look
+   IDEA: the team sheet you would scribble on the back of a pitch booking
+   PICTURE: the two side lists, which move as you edit them
+   COLOUR and TYPE: TeemEzy tokens (ink brand, link blue), Inter
+   LAYOUT: paste box, then two sides and a bench, action bar pinned at the bottom */
+:root{color-scheme:light;
+  --brand:#232830;--brand-tint:#E8EFFB;--link:#2557C7;--on-fill:#fff;--on-brand-soft:rgba(255,255,255,.72);
+  --bg:#fff;--ink:#1A1A18;--ink-2:#5F5E5A;--ink-3:#A8A69E;--ink-4:#C6C3BA;
+  --line:#E3E1DA;--surface:#F4F3EE;--surface-3:#F7F6F2;--res:#E2721C;--ok:#3F8A5F;
+  --shadow-fly:0 10px 26px rgba(24,95,165,.28),0 0 0 .5px rgba(26,26,24,.08);
+  --font:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r-sm:6px;--r-md:8px;--r-lg:10px;--hair:.5px;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--surface-3);color:var(--ink);font:15px/1.4 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 104px}
+h1{font-size:20px;font-weight:600;margin:0 0 2px}
+.hint{font-size:13px;color:var(--ink-2);margin:0 0 14px}
+
+.card{background:var(--bg);border:var(--hair) solid var(--line);border-radius:var(--r-lg);padding:12px;margin:0 0 12px}
+.setup label,.shd{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+.shd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:15px}
+.shd span{font-size:13px;font-weight:400;color:var(--ink-2)}.shd span b{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.chip{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface-3);font:inherit;font-size:14px;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:background .18s,color .18s,border-color .18s;user-select:none;-webkit-user-select:none}
+.chip:hover{border-color:var(--ink-4)}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on-fill)}
+.chip .x{display:none;font-size:16px;line-height:1;color:var(--ink-3)}
+.chips.editing .chip{background:var(--bg);color:var(--ink);border-style:dashed;border-color:var(--ink-4)}
+.chips.editing .chip .x{display:inline}
+.chip.pop{animation:pop .4s var(--ease)}
+.chip.bye{animation:bye .22s ease-in forwards}
+@keyframes pop{0%{transform:scale(.8);opacity:.4}60%{transform:scale(1.06);opacity:1}100%{transform:none}}
+@keyframes bye{to{transform:scale(.7);opacity:0}}
+.chip:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.quick .done{color:var(--on-fill);background:var(--link);border-color:var(--link)}
+.addrow{display:flex;gap:8px;align-items:stretch}
+.addrow textarea{min-height:46px;height:46px;flex:1}
+.addrow .btn{flex:none}
+.note{font-size:12px;color:var(--ink-3);margin:6px 0 0}
+textarea{display:block;width:100%;min-height:46px;resize:vertical;font:16px/1.45 var(--font);color:var(--ink);background:var(--surface-3);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px}
+textarea:focus{outline:2px solid var(--link);outline-offset:1px;background:var(--bg)}
+.foot{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.foot{justify-content:flex-end}
+.foot .cnt b{color:var(--ink);font-weight:600}
+.sumbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+.status{display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--ink-2)}
+.status b{font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;transition:color .3s}
+.status.uneven b{color:var(--res)}
+
+.teams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.team{background:var(--bg);border:var(--hair) solid var(--line);border-radius:var(--r-lg);padding:8px}
+.thd{display:flex;align-items:center;gap:8px;background:var(--brand);border-radius:var(--r-sm);padding:6px 10px;margin-bottom:6px}
+.tname{flex:1;font:inherit;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--on-fill);background:transparent;border:0;border-bottom:1px dotted var(--on-brand-soft);border-radius:0;padding:2px 0;outline:none}
+.tname:focus{border-bottom-style:solid;border-bottom-color:var(--on-fill);text-transform:none;letter-spacing:0;font-size:16px}
+.thd span{font-size:12px;color:var(--on-brand-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.list{position:relative;display:flex;flex-direction:column;gap:5px;min-height:44px}
+
+.row{display:flex;position:relative;will-change:transform}
+.pl{flex:1;display:flex;align-items:center;gap:2px;min-height:42px;padding:0 10px 0 0;
+  background:var(--surface-3);border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  transition:background .18s,border-color .18s}
+.grip{flex:none;align-self:stretch;width:30px;display:flex;align-items:center;justify-content:center;color:var(--ink-4);cursor:grab;touch-action:none;transition:color .15s}
+.grip svg{width:10px;height:16px;fill:currentColor}
+.pl:hover .grip{color:var(--ink-2)}
+.pl u{flex:1;text-decoration:none;color:var(--link);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl:hover{border-color:var(--ink-4)}
+.row.sel .pl{background:var(--brand);border-color:var(--brand)}
+.row.sel .pl u{color:var(--on-fill)}.row.sel .grip{color:var(--on-brand-soft)}
+.teams.picking .row:not(.sel) .pl,.bench.picking .row:not(.sel) .pl{background:var(--brand-tint);border-color:transparent}
+.row.ghost .pl{background:var(--brand-tint);border:1.5px dashed color-mix(in srgb,var(--link) 45%,transparent)}
+.row.ghost .pl>*{visibility:hidden}
+.row.land .pl{animation:land 1.1s ease-out}
+@keyframes land{0%{background:var(--brand);border-color:var(--brand)}25%{background:var(--brand-tint)}100%{background:var(--surface-3)}}
+.fly{position:fixed;z-index:50;pointer-events:none;margin:0}
+.fly .pl{background:var(--bg);border-color:transparent;box-shadow:var(--shadow-fly)}.fly .grip{color:var(--link)}
+body.dragging,body.dragging *{cursor:grabbing!important}
+
+.bench{margin-top:12px;background:var(--surface);border:1px dashed var(--ink-4);border-radius:var(--r-lg);padding:8px}
+.bench h2{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);margin:2px 4px 6px;display:flex;justify-content:space-between;gap:8px}
+.bench h2 span{letter-spacing:0;text-transform:none;font-weight:400}
+.bench .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.bench .empty{font-size:13px;color:var(--ink-3);padding:10px 4px;margin:0;grid-column:1/-1}
+.bench .pl{background:var(--bg)}.bench .pl u{color:var(--ink-2)}
+.bench .row.ghost .pl{background:var(--brand-tint)}
+
+.btn{flex:1;min-height:44px;padding:0 14px;font:inherit;font-size:15px;font-weight:500;border-radius:var(--r-md);border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{border-color:var(--ink-4)}
+.btn-primary{background:var(--brand);border-color:var(--brand);color:var(--on-fill)}
+.btn-wa{background:#1FA855;border-color:#1FA855;color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.btn svg{width:18px;height:18px}
+.foot .btn{flex:none}
+.mini{flex:none;min-height:36px;padding:0 14px;font:inherit;font-size:13px;font-weight:500;color:var(--link);background:var(--bg);border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.mini:hover{border-color:var(--ink-4)}
+.btn:focus-visible,.mini:focus-visible,.pl:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+
+.acts{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-top:var(--hair) solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));transition:transform .35s var(--ease),visibility .35s}
+.acts.off{transform:translateY(110%);visibility:hidden}
+.acts div{max-width:760px;margin:0 auto;display:flex;gap:8px}
+.acts .btn-wa{flex:1.4}
+
+.toast{position:fixed;z-index:100;left:50%;bottom:84px;transform:translate(-50%,12px);opacity:0;background:var(--ink);color:#fff;font-size:13px;padding:8px 14px;border-radius:999px;transition:opacity .25s,transform .25s var(--ease);pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+body.sheet-open .toast{bottom:auto;top:16px}
+.scrim{position:fixed;inset:0;z-index:80;background:rgba(26,26,24,.32);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:90;max-width:520px;margin:0 auto;background:var(--bg);border-radius:16px 16px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));
+  transform:translateY(105%);transition:transform .38s var(--ease);box-shadow:0 -8px 30px rgba(26,26,24,.18);max-height:88vh;display:flex;flex-direction:column;visibility:hidden}
+.sheet.on{transform:none;visibility:visible}
+.sheet .bar{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sheet h2{font-size:17px;font-weight:600;margin:0 0 2px}
+.sheet p{font-size:13px;color:var(--ink-2);margin:0 0 12px}
+.sheet pre{flex:1;overflow:auto;margin:0 0 12px;padding:12px 14px;background:#E7F6E9;border-radius:var(--r-lg);font:14px/1.5 var(--font);white-space:pre-wrap;user-select:text;-webkit-user-select:text;min-height:120px}
+.sheet .row2{display:flex;gap:8px;margin-bottom:8px}
+.sheet a.btn{width:100%;flex:none}
+
+.reveal{animation:reveal .45s var(--ease)}
+@keyframes reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:520px){
+  .wrap{padding:14px 10px 104px}.teams{gap:8px}.team{padding:6px}
+  .pl{font-size:14px}.grip{width:26px}.thd{padding:6px 8px}
+  .acts .lbl{display:none}
+}
+@media(prefers-reduced-motion:reduce){.toast,.sheet,.scrim,.acts{transition:none}.row.land .pl,.reveal{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Team Picker</h1>
+  <p class="hint" id="hint">Pick who's playing, make two sides, tweak them, then share a team sheet to WhatsApp.</p>
+
+  <section class="card setup" id="setup">
+    <div class="shd">Who's playing? <span id="cnt"></span></div>
+    <div class="chips" id="chips" role="group" aria-label="Players"></div>
+    <div class="quick">
+      <button class="mini" id="selAll">Select all</button>
+      <button class="mini" id="selNone">Clear</button>
+      <button class="mini" id="editList">Edit list</button>
+      <button class="mini" id="resetList" hidden>Start over with the starting list</button>
+    </div>
+    <label for="names">Add players</label>
+    <div class="addrow">
+      <textarea id="names" rows="1" placeholder="Names, separated by commas" autocomplete="off" spellcheck="false"></textarea>
+      <button class="btn" id="add">Add</button>
+    </div>
+    <p class="note">Names already in the list get selected. New names are added and selected.</p>
+    <div class="foot">
+      <button class="btn" id="cancel" hidden>Cancel</button>
+      <button class="btn btn-primary" id="make" disabled>Make teams</button>
+    </div>
+  </section>
+
+  <section class="card sumbar" id="sumbar" hidden>
+    <div class="status" id="status" aria-live="polite"><b id="vs"></b><span id="vsNote"></span></div>
+    <button class="mini" id="edit">Edit players</button>
+  </section>
+
+  <div id="board" hidden>
+    <div class="teams" id="teams">
+      <section class="team" data-t="a"><div class="thd"><input class="tname" id="name-a" maxlength="24" aria-label="First side name"><span id="hd-a"></span></div><div class="list" id="l-a"></div></section>
+      <section class="team" data-t="b"><div class="thd"><input class="tname" id="name-b" maxlength="24" aria-label="Second side name"><span id="hd-b"></span></div><div class="list" id="l-b"></div></section>
+    </div>
+    <section class="bench" id="benchBox" data-t="bench"><h2>Sitting out <span id="hd-bench"></span></h2><div class="list" id="l-bench"></div></section>
+  </div>
+</div>
+
+<div class="acts off" id="acts"><div>
+  <button class="btn" id="undo" disabled aria-label="Undo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 10h-2"/></svg><span class="lbl">Undo</span></button>
+  <button class="btn" id="shuffle"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3l8 8h3M3 14h3l2-2M12 8l2-2h3M15 4l2 2-2 2M15 12l2 2-2 2"/></svg>Shuffle</button>
+  <button class="btn btn-wa" id="share">Share<span class="lbl">to WhatsApp</span></button>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shH">
+  <div class="bar"></div>
+  <h2 id="shH">Team sheet</h2>
+  <p>Names are shuffled within each side, so the list gives nothing away about who was picked first.</p>
+  <pre id="shTxt"></pre>
+  <div class="row2"><button class="btn" id="reshuf">Shuffle again</button><button class="btn btn-primary" id="copy">Copy</button></div>
+  <a class="btn btn-wa" id="wa" href="#" target="_blank" rel="noopener">Open in WhatsApp</a>
+</div>
+
+<script src="players.js"></script>
+<script>
+{
+const KEY = 'team-picker.v2', MAX = 60;
+/* Starting list comes from players.js; falls back to an empty list if that file is missing */
+const DEFAULT = (Array.isArray(window.PLAYERS) ? window.PLAYERS : []).filter(n => typeof n === 'string' && n.trim()).map(n => n.trim().slice(0, 40));
+/* Selected on a first visit, so Make teams works straight away */
+const DEFAULT_PICK = DEFAULT.slice(0, Math.max(0, Number(window.PRESELECT) || 0));
+const DUR = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => ({a:o.a.slice(), b:o.b.slice(), bench:o.bench.slice()});
+const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let ROSTER = DEFAULT.slice(), PICK = new Set(DEFAULT_PICK), editingList = false;
+let S = {a:[], b:[], bench:[]}, NM = {a:'Bibs', b:'Colours'}, hist = [], sel = null, drag = null, V = null, editing = false;
+const cur = () => V || S;
+const all = () => S.a.concat(S.b, S.bench);
+const whereIn = (D, n) => ['a','b','bench'].find(t => D[t].includes(n));
+const where = n => whereIn(S, n);
+const label = t => t === 'bench' ? 'the bench' : (NM[t] || (t === 'a' ? 'Side 1' : 'Side 2'));
+
+/* Saved in this browser only, so a page reload keeps your sides. Fails quietly where storage is blocked. */
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({S, NM, ROSTER, PICK:[...PICK]})); } catch (e) {} }
+function load(){
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d && d.S && Array.isArray(d.S.a) && Array.isArray(d.S.b) && Array.isArray(d.S.bench)) {
+      const ok = x => x.filter(n => typeof n === 'string' && n.trim()).slice(0, MAX);
+      S = {a:ok(d.S.a), b:ok(d.S.b), bench:ok(d.S.bench)};
+      if (d.NM) NM = {a:String(d.NM.a || 'Bibs').slice(0, 24), b:String(d.NM.b || 'Colours').slice(0, 24)};
+    }
+    if (d && Array.isArray(d.ROSTER)) {
+      ROSTER = d.ROSTER.filter(n => typeof n === 'string' && n.trim()).map(n => n.slice(0, 40)).slice(0, 200);
+      PICK = new Set((Array.isArray(d.PICK) ? d.PICK : []).filter(n => ROSTER.includes(n)));
+    }
+  } catch (e) {}
+}
+
+/* Paste box: commas, semicolons or new lines; trims, drops blanks and repeats (ignoring case) */
+function parse(txt){
+  const seen = new Set(), out = [];
+  txt.split(/[,;\n\r\t]+/).map(s => s.replace(/\s+/g, ' ').trim().slice(0, 40)).forEach(n => {
+    const k = n.toLowerCase(); if (n && !seen.has(k)) { seen.add(k); out.push(n); }
+  });
+  return out;
+}
+const low = n => n.toLowerCase();
+const sorted = () => ROSTER.slice().sort((x, y) => x.localeCompare(y, undefined, {sensitivity:'base'}));
+function chipsHtml(popNames = []){
+  $('chips').classList.toggle('editing', editingList);
+  $('chips').innerHTML = sorted().map(n => '<button class="chip' + (popNames.includes(n) ? ' pop' : '') + '" data-n="' + esc(n) + '" aria-pressed="' + (!editingList && PICK.has(n)) + '"' +
+    (editingList ? ' aria-label="Remove ' + esc(n) + '"' : '') + '>' + esc(n) + '<span class="x" aria-hidden="true">×</span></button>').join('') ||
+    '<p class="note">The list is empty. Add players below.</p>';
+  countLine();
+}
+function countLine(){
+  const k = [...PICK].length;
+  $('cnt').innerHTML = editingList ? 'Tap a name to remove it' : (k ? '<b>' + k + '</b> selected · ' + Math.ceil(k / 2) + ' v ' + Math.floor(k / 2) : 'None selected');
+  $('make').disabled = editingList || k < 2;
+  $('selAll').hidden = $('selNone').hidden = editingList;
+  $('resetList').hidden = !editingList;
+  $('editList').textContent = editingList ? 'Done' : 'Edit list';
+  $('editList').classList.toggle('done', editingList);
+}
+$('chips').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const n = c.dataset.n;
+  if (editingList) {
+    c.classList.add('bye');
+    setTimeout(() => { ROSTER = ROSTER.filter(x => x !== n); PICK.delete(n); chipsHtml(); save(); }, DUR ? 200 : 0);
+    return;
+  }
+  PICK.has(n) ? PICK.delete(n) : PICK.add(n);
+  c.setAttribute('aria-pressed', PICK.has(n));
+  if (DUR) c.animate([{transform:'scale(.92)'}, {transform:'none'}], {duration:220, easing:'ease-out'});
+  countLine(); save();
+});
+$('selAll').onclick = () => { ROSTER.forEach(n => PICK.add(n)); chipsHtml(); save(); };
+$('selNone').onclick = () => { PICK.clear(); chipsHtml(); save(); };
+$('editList').onclick = () => { editingList = !editingList; chipsHtml(); };
+/* Start over: starting list and selection back, current sides cleared */
+$('resetList').onclick = () => {
+  ROSTER = DEFAULT.slice(); PICK = new Set(DEFAULT_PICK); S = {a:[], b:[], bench:[]}; hist = []; sel = null; editingList = false;
+  render(); showSetup(true); chipsHtml(DEFAULT); save(); toast('Starting list restored');
+};
+/* Add: known names (any case) are selected; new ones join the list, selected */
+function addNames(){
+  const list = parse($('names').value); if (!list.length) return;
+  const byLow = new Map(ROSTER.map(n => [low(n), n])), fresh = [];
+  list.forEach(n => {
+    const known = byLow.get(low(n));
+    if (known) PICK.add(known);
+    else if (ROSTER.length < 200) { ROSTER.push(n); PICK.add(n); byLow.set(low(n), n); fresh.push(n); }
+  });
+  editingList = false; $('names').value = '';
+  chipsHtml(fresh.concat(list.map(n => byLow.get(low(n))).filter(n => !fresh.includes(n))));
+  save();
+  const old = list.length - fresh.length;
+  toast([fresh.length ? fresh.length + ' added' : '', old ? old + ' selected' : ''].filter(Boolean).join(', '));
+}
+$('add').onclick = addNames;
+$('names').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.target.value.includes('\n')) { e.preventDefault(); addNames(); } });
+
+function showSetup(on){
+  $('setup').hidden = !on; $('sumbar').hidden = on || !all().length;
+  $('board').hidden = !all().length;
+  $('acts').classList.toggle('off', on || !all().length);
+  $('cancel').hidden = !(on && all().length);
+  $('make').textContent = all().length ? 'Update teams' : 'Make teams';
+  if (on) { editingList = false; chipsHtml(); }
+}
+
+$('make').onclick = () => {
+  if ($('names').value.trim()) addNames();
+  const list = sorted().filter(n => PICK.has(n)).slice(0, MAX);
+  if (list.length < 2) return;
+  const fresh = !all().length;
+  const before = snapRects();
+  hist.push(clone(S));
+  if (fresh) { const sh = shuffled(list); S = {a:[], b:[], bench:[]}; sh.forEach((n, i) => S[i % 2 ? 'b' : 'a'].push(n)); }
+  else {
+    /* Keep everyone already placed where they are; drop anyone removed; new names go to the smaller side */
+    const keep = new Set(list.map(n => n.toLowerCase())), have = new Set(all().map(n => n.toLowerCase()));
+    ['a','b','bench'].forEach(t => S[t] = S[t].filter(n => keep.has(n.toLowerCase())));
+    list.filter(n => !have.has(n.toLowerCase())).forEach(n => S[S.a.length <= S.b.length ? 'a' : 'b'].push(n));
+  }
+  sel = null; showSetup(false); render(); animate(before, []);
+  if (fresh) { $('board').classList.remove('reveal'); void $('board').offsetWidth; $('board').classList.add('reveal'); hist = []; }
+  $('undo').disabled = !hist.length;
+  toast(fresh ? 'Sides made at random. Drag or tap to tweak' : 'Players updated');
+};
+$('edit').onclick = () => {
+  /* Show who is in the current sides as selected; anyone not in the list yet is added to it */
+  all().forEach(n => { if (!ROSTER.some(x => low(x) === low(n))) ROSTER.push(n); });
+  PICK = new Set(ROSTER.filter(x => all().some(n => low(n) === low(x))));
+  showSetup(true);
+};
+$('cancel').onclick = () => showSetup(false);
+
+const GRIP = '<span class="grip" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></span>';
+function rowHtml(n){
+  const g = drag && drag.on && drag.n === n;
+  return '<div class="row' + (sel === n ? ' sel' : '') + (g ? ' ghost' : '') + '" data-n="' + esc(n) + '">' +
+    '<div class="pl" tabindex="0" role="button" aria-label="' + esc(n) + '">' + GRIP + '<u>' + esc(n) + '</u></div></div>';
+}
+function render(){
+  const D = cur();
+  ['a','b','bench'].forEach(t => {
+    $('l-' + t).innerHTML = D[t].map(rowHtml).join('') +
+      (t === 'bench' && !D.bench.length ? '<p class="empty">Nobody. Drag a player here to sit them out.</p>' : '');
+  });
+  $('hd-a').textContent = D.a.length; $('hd-b').textContent = D.b.length;
+  $('hd-bench').textContent = D.bench.length ? D.bench.length + ' · drag back to a side' : '';
+  const diff = Math.abs(D.a.length - D.b.length);
+  $('vs').textContent = D.a.length + ' v ' + D.b.length;
+  $('status').classList.toggle('uneven', diff > 1);
+  $('vsNote').textContent = [all().length + ' players', diff > 1 ? 'uneven' : '', D.bench.length ? D.bench.length + ' sitting out' : ''].filter(Boolean).join(' · ');
+  const on = !!sel && where(sel);
+  $('teams').classList.toggle('picking', !!on); $('benchBox').classList.toggle('picking', !!on);
+  $('undo').disabled = !hist.length;
+  if (!V) save();
+}
+
+/* FLIP: record where rows are, change, re-render, then slide each from old place to new */
+function snapRects(){ const b = {}; document.querySelectorAll('.row[data-n]').forEach(el => b[el.dataset.n] = el.getBoundingClientRect()); return b; }
+function change(fn, opts = {}){
+  const before = Object.assign(snapRects(), opts.from || {});
+  hist.push(clone(S)); if (hist.length > 50) hist.shift();
+  fn(); sel = null; render(); animate(before, opts.land || []);
+}
+function animate(before, land){
+  document.querySelectorAll('.row[data-n]').forEach(el => {
+    const n = el.dataset.n, a = before[n];
+    if (land.includes(n)) el.classList.add('land');
+    if (!DUR) return;
+    const b = el.getBoundingClientRect();
+    if (!a) { el.animate([{opacity:0, transform:'scale(.96)'}, {opacity:1, transform:'none'}], {duration:DUR, easing:'ease-out'}); return; }
+    const dx = a.left - b.left, dy = a.top - b.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    const far = Math.abs(dx) > 40 && !el.classList.contains('ghost');
+    if (far) el.style.zIndex = 5;
+    el.animate([{transform:'translate(' + dx + 'px,' + dy + 'px)' + (far ? ' scale(1.03)' : '')}, {transform:'none'}],
+      {duration: far ? DUR + 120 : DUR, easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish = () => el.style.zIndex = '';
+  });
+}
+function swap(a, b){ const ta = where(a), tb = where(b); S[ta][S[ta].indexOf(a)] = b; S[tb][S[tb].indexOf(b)] = a; }
+
+let tt;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1900); }
+
+/* Tap one player, then another, to swap them */
+function tap(n){
+  if (!sel) { sel = n; render(); return; }
+  if (sel === n) { sel = null; render(); return; }
+  const s = sel; change(() => swap(s, n), {land:[s, n]}); toast(s + ' ⇄ ' + n);
+}
+
+/* Drag from the grip; the other players move apart to show where this one will land */
+function slotAt(e){
+  const hit = document.elementFromPoint(e.clientX, e.clientY), zone = hit && hit.closest('[data-t]');
+  if (!zone) return null;
+  const t = zone.dataset.t, list = $('l-' + t);
+  if (t === 'bench') return [t, cur().bench.filter(n => n !== drag.n).length];
+  const y = e.clientY - list.getBoundingClientRect().top;
+  return [t, [...list.querySelectorAll('.row:not(.ghost)')].filter(r => r.offsetTop + r.offsetHeight / 2 < y).length];
+}
+function preview(t, i){
+  const before = snapRects(), P = clone(cur()), f = whereIn(P, drag.n);
+  P[f].splice(P[f].indexOf(drag.n), 1); P[t].splice(i, 0, drag.n);
+  V = P; render(); animate(before, []);
+}
+document.addEventListener('pointerdown', e => {
+  const pl = e.target.closest('.pl'); if (!pl || e.button > 0 || pl.closest('.fly')) return;
+  const grip = !!e.target.closest('.grip'); if (grip) e.preventDefault();
+  drag = {n: pl.parentElement.dataset.n, row: pl.parentElement, x: e.clientX, y: e.clientY, on: false, grip, id: e.pointerId};
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.on) {
+    if (Math.hypot(dx, dy) < (drag.grip ? 3 : 8)) return;
+    if (!drag.grip) { drag = null; return; }
+    const r = drag.row.getBoundingClientRect(), f = drag.row.cloneNode(true);
+    f.classList.add('fly'); f.classList.remove('sel', 'land');
+    Object.assign(f.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px'});
+    document.body.appendChild(f); document.body.classList.add('dragging');
+    if (DUR) f.animate([{transform:'none'}, {transform:'scale(1.04) rotate(-1deg)'}], {duration:160, easing:'ease-out', fill:'forwards'});
+    drag.on = true; drag.fly = f; drag.r = r; sel = null;
+    const t = where(drag.n); drag.slot = t + ':' + S[t].indexOf(drag.n);
+    V = clone(S); render();
+  }
+  drag.fly.style.left = (drag.r.left + dx) + 'px'; drag.fly.style.top = (drag.r.top + dy) + 'px';
+  const s = slotAt(e);
+  if (s && s.join(':') !== drag.slot) { drag.slot = s.join(':'); preview(s[0], s[1]); }
+});
+function endDrag(e){
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null; document.body.classList.remove('dragging');
+  if (!d.on) { if (e.type === 'pointerup') tap(d.n); return; }
+  const fr = d.fly.getBoundingClientRect(); d.fly.remove();
+  const P = V; V = null;
+  const from = Object.assign(snapRects(), {[d.n]: fr}), was = where(d.n), now = whereIn(P, d.n);
+  if (JSON.stringify(P) !== JSON.stringify(S)) { hist.push(clone(S)); if (hist.length > 50) hist.shift(); S = P; }
+  render(); animate(from, [d.n]);
+  if (was !== now) toast(d.n + ' to ' + label(now));
+}
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
+
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('pl')) {
+    e.preventDefault(); const n = e.target.parentElement.dataset.n; tap(n);
+    const el = document.querySelector('.row[data-n="' + CSS.escape(n) + '"] .pl'); if (el) el.focus();
+  }
+  if (e.key === 'Escape') { if ($('sheet').classList.contains('on')) openSheet(false); else if (sel) { sel = null; render(); } }
+});
+
+$('undo').onclick = () => {
+  if (!hist.length) return;
+  const before = snapRects(); S = hist.pop(); sel = null; render(); animate(before, []);
+};
+/* Shuffle: new random sides from everyone not sitting out, sizes kept as even as possible */
+$('shuffle').onclick = () => {
+  change(() => { const sh = shuffled(S.a.concat(S.b)); S.a = []; S.b = []; sh.forEach((n, i) => S[i % 2 ? 'b' : 'a'].push(n)); });
+  toast('New random sides');
+};
+
+/* Side names */
+['a','b'].forEach(t => {
+  const el = $('name-' + t);
+  el.addEventListener('input', () => { NM[t] = el.value.trim(); save(); });
+  el.addEventListener('blur', () => { if (!el.value.trim()) { el.value = t === 'a' ? 'Bibs' : 'Colours'; NM[t] = el.value; save(); } });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); });
+});
+
+/* WhatsApp sheet: names only, shuffled within each side */
+function sheetText(){
+  const part = t => '*' + label(t) + '* (' + S[t].length + ')\n' + shuffled(S[t]).join('\n');
+  let txt = part('a') + '\n\n' + part('b');
+  if (S.bench.length) txt += '\n\n_Sitting out:_ ' + shuffled(S.bench).join(', ');
+  return txt;
+}
+function fillSheet(){ const txt = sheetText(); $('shTxt').textContent = txt; $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(txt); }
+function openSheet(on){
+  if (on) fillSheet();
+  $('sheet').classList.toggle('on', on); $('scrim').classList.toggle('on', on); document.body.classList.toggle('sheet-open', on);
+  if (on) setTimeout(() => $('copy').focus(), 50);
+}
+$('share').onclick = () => openSheet(true);
+$('scrim').onclick = () => openSheet(false);
+$('reshuf').onclick = () => {
+  if (DUR) $('shTxt').animate([{opacity:1}, {opacity:.2}, {opacity:1}], {duration:300});
+  setTimeout(fillSheet, DUR ? 150 : 0);
+};
+$('copy').onclick = async () => {
+  const txt = $('shTxt').textContent;
+  try { await navigator.clipboard.writeText(txt); toast('Copied. Paste it into the group chat'); }
+  catch (err) {
+    const r = document.createRange(); r.selectNodeContents($('shTxt'));
+    const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+    toast(ok ? 'Copied. Paste it into the group chat' : 'Text selected. Copy it from the menu');
+  }
+};
+
+load();
+$('name-a').value = NM.a; $('name-b').value = NM.b;
+render();
+showSetup(!all().length);
+}
+</script>
+</body>
+</html>
