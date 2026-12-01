@@ -96,6 +96,9 @@ h1{margin-bottom:10px}
 .rh{background:var(--ok);box-shadow:0 0 0 1.5px var(--ok)}
 .rl{background:#E0A32E;box-shadow:0 0 0 1.5px #E0A32E}
 .ra{background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink-4)}
+.rh1{background:color-mix(in srgb,var(--ok) 40%,#fff);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.rl1{background:color-mix(in srgb,#E0A32E 40%,#fff);box-shadow:inset 0 0 0 1.5px #E0A32E}
+.legend{cursor:pointer;user-select:none;-webkit-user-select:none}
 .chip .dot{margin-left:-3px}
 .chip[aria-pressed=true] .ra{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6);background:transparent}
 .chips.rating .chip{background:var(--bg);color:var(--ink);border-color:var(--line)}
@@ -257,7 +260,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
       <button class="mini" id="resetList" hidden>Revert to test names</button>
       <button class="mini danger" id="deleteAll" hidden>Delete all</button>
     </div>
-    <div class="legend" id="legend" hidden><span><i class="dot rh"></i>High</span><span><i class="dot ra"></i>Average or unrated</span><span><i class="dot rl"></i>Low</span></div>
+    <div class="legend" id="legend" hidden></div>
     <div class="chips" id="chips" role="group" aria-label="Players"></div>
     <div class="addbox">
       <label for="names">Add players</label>
@@ -329,10 +332,19 @@ const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { 
 let ROSTER = DEFAULT.slice(), PICK = new Set(DEFAULT_PICK), editingList = false;
 /* Personal ratings: 1 high (green), 0 average or unrated (white), -1 low (amber). This browser only, never shared. */
 let RATE = {}, SHOWR = true, rating = false, ME = '', RATEUSED = false, EYEUSED = false;
+/* Ratings are stored on a 5-step scale: 2 high, 1 above average, 0 average or unrated, -1 below average, -2 low.
+   3-level mode uses only 2, 0 and -2. Hidden switch: tap the key in Rate mode. */
+let FIVE = false;
 const rt = n => RATE[n] || 0;
-const CLS = v => v > 0 ? 'rh' : v < 0 ? 'rl' : 'ra';
+const CLS = v => ({2:'rh', 1:'rh1', 0:'ra', '-1':'rl1', '-2':'rl'})[v];
 const DOT = n => '<i class="dot ' + CLS(rt(n)) + '" aria-hidden="true"></i>';
-const RNAME = {1:'high', 0:'average or unrated', '-1':'low'};
+const RNAME = {2:'high', 1:'above average', 0:'average or unrated', '-1':'below average', '-2':'low'};
+const LEVELS = () => FIVE ? [2, 1, 0, -1, -2] : [2, 0, -2];
+const NEXT = () => FIVE ? {0:1, 1:2, 2:-1, '-1':-2, '-2':0} : {0:2, 2:-2, '-2':0};
+function legendHtml(){
+  const lab = FIVE ? {2:'High', 1:'Above', 0:'Average', '-1':'Below', '-2':'Low'} : {2:'High', 0:'Average or unrated', '-2':'Low'};
+  $('legend').innerHTML = LEVELS().map(v => '<span><i class="dot ' + CLS(v) + '"></i>' + lab[v] + '</span>').join('');
+}
 let S = {a:[], b:[], bench:[]}, NM = {a:'Bibs', b:'Colours'}, hist = [], sel = null, drag = null, V = null, editing = false;
 const cur = () => V || S;
 const all = () => S.a.concat(S.b, S.bench);
@@ -341,7 +353,7 @@ const where = n => whereIn(S, n);
 const label = t => t === 'bench' ? 'the subs bench' : (NM[t] || (t === 'a' ? 'Side 1' : 'Side 2'));
 
 /* Saved in this browser only, so a page reload keeps your sides. Fails quietly where storage is blocked. */
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({S, NM, ROSTER, PICK:[...PICK], RATE, SHOWR, RATEUSED, EYEUSED})); } catch (e) {} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({S, NM, ROSTER, PICK:[...PICK], RATE, SHOWR, RATEUSED, EYEUSED, FIVE})); } catch (e) {} }
 function load(){
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -354,7 +366,13 @@ function load(){
       ROSTER = d.ROSTER.filter(n => typeof n === 'string' && n.trim()).map(n => n.slice(0, 40)).slice(0, 200);
       PICK = new Set((Array.isArray(d.PICK) ? d.PICK : []).filter(n => ROSTER.includes(n)));
     }
-    if (d && d.RATE && typeof d.RATE === 'object') for (const [k, v] of Object.entries(d.RATE)) if (typeof k === 'string' && (v === 1 || v === -1)) RATE[k] = v;
+    if (d && typeof d.FIVE === 'boolean') FIVE = d.FIVE;
+    /* Older saves used 1 and -1 for high and low */
+    const old = !(d && 'FIVE' in d);
+    if (d && d.RATE && typeof d.RATE === 'object') for (const [k, v] of Object.entries(d.RATE)) {
+      if (typeof k !== 'string' || ![2, 1, -1, -2].includes(v)) continue;
+      RATE[k] = old ? Math.sign(v) * 2 : (FIVE ? v : Math.sign(v) * 2);
+    }
     if (d && typeof d.SHOWR === 'boolean') SHOWR = d.SHOWR;
     if (d && d.RATEUSED === true) RATEUSED = true;
     if (d && d.EYEUSED === true) EYEUSED = true;
@@ -384,13 +402,13 @@ function chipsHtml(popNames = []){
 let lastK = null;
 function countLine(){
   const k = [...PICK].length;
-  $('cnt').innerHTML = editingList ? 'Tap a name to remove it' : rating ? 'Tap a name to change its rating' : (k ? '<b class="big" id="bigN">' + k + '</b>selected<span class="vs">' + Math.ceil(k / 2) + ' v ' + Math.floor(k / 2) + '</span>' : 'None selected');
+  $('cnt').innerHTML = editingList ? 'Tap a name to remove it' : rating ? 'Tap names to rate' : (k ? '<b class="big" id="bigN">' + k + '</b>selected<span class="vs">' + Math.ceil(k / 2) + ' v ' + Math.floor(k / 2) + '</span>' : 'None selected');
   if (DUR && k !== lastK && $('bigN') && lastK !== null) $('bigN').animate([{transform:'scale(1.25)'}, {transform:'none'}], {duration:260, easing:'ease-out'});
   lastK = k;
   $('make').disabled = editingList || rating || k < 2;
   $('selAll').hidden = $('selNone').hidden = editingList || rating;
   $('rateBtn').hidden = editingList; $('editList').hidden = rating;
-  $('legend').hidden = !rating;
+  $('legend').hidden = !rating; legendHtml();
   $('rateBtn').textContent = rating ? 'Done' : 'Rate';
   $('rateBtn').classList.toggle('fresh', !RATEUSED && !rating);
   $('rateBtn').classList.toggle('done', rating);
@@ -404,7 +422,7 @@ $('chips').addEventListener('click', e => {
   const n = c.dataset.n;
   if (rating) {
     /* white → green → amber → white */
-    const next = {0:1, 1:-1, '-1':0}[rt(n)];
+    const next = NEXT()[rt(n)];
     if (next) RATE[n] = next; else delete RATE[n];
     c.querySelector('.dot').className = 'dot ' + CLS(next) + (DUR ? ' bump' : '');
     c.setAttribute('aria-label', n + ', ' + RNAME[next] + '. Tap to change');
@@ -423,6 +441,15 @@ $('chips').addEventListener('click', e => {
 $('selAll').onclick = () => { ROSTER.forEach(n => PICK.add(n)); chipsHtml(); save(); };
 $('selNone').onclick = () => { PICK.clear(); chipsHtml(); save(); };
 $('editList').onclick = () => { editingList = !editingList; rating = false; chipsHtml(); };
+/* Hidden: tap the key to switch between 3 and 5 levels.
+   Going back to 3, anyone rated above average counts as high and anyone below average as low. */
+$('legend').addEventListener('click', () => {
+  FIVE = !FIVE;
+  if (!FIVE) for (const k in RATE) RATE[k] = Math.sign(RATE[k]) * 2;
+  save(); chipsHtml(); render();
+  if (DUR) $('legend').animate([{transform:'scale(.97)'}, {transform:'none'}], {duration:200});
+  toast(FIVE ? '5-level ratings' : '3-level ratings');
+});
 $('rateBtn').onclick = () => { rating = !rating; editingList = false; if (!RATEUSED) { RATEUSED = true; save(); } chipsHtml(); if (!rating) render(); };
 /* Revert: test names and selection back, current sides cleared */
 $('resetList').onclick = () => {
@@ -592,7 +619,7 @@ function render(){
   });
   $('hd-a').textContent = D.a.length; $('hd-b').textContent = D.b.length;
   ['a','b'].forEach(t => {
-    const html = [1, 0, -1].map(r => '<span title="' + RNAME[r] + '"><i class="dot ' + CLS(r) + '"></i>' + D[t].filter(n => rt(n) === r).length + '</span>').join('');
+    const html = LEVELS().map(r => '<span title="' + RNAME[r] + '"><i class="dot ' + CLS(r) + '"></i>' + D[t].filter(n => rt(n) === r).length + '</span>').join('');
     if ($('ty-' + t).innerHTML !== html) $('ty-' + t).innerHTML = html;
   });
   document.body.classList.toggle('noratings', !SHOWR);
