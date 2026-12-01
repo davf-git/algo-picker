@@ -1,4 +1,4 @@
-# Team Picker
+# Dav's Team Picker
 
 A one-page tool for splitting a group of players into two sides for a kickabout.
 

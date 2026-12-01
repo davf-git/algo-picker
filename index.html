@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Team Picker</title>
+<title>Dav's Team Picker</title>
 <meta name="description" content="Paste a list of players, split them into two sides, adjust by hand, and copy a shuffled team sheet for WhatsApp.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,6 +34,15 @@ body[data-scr=share]{background:#ECF6F0}
 h1{font-size:20px;font-weight:600;margin:0 0 2px}
 .hint{font-size:13px;color:var(--ink-2);margin:0 0 14px}
 h1{margin-bottom:10px}
+.nudge{display:flex;align-items:center;gap:10px;margin:-4px 0 12px;padding:10px 10px 10px 14px;background:var(--bg);border:1.5px solid var(--c2);border-radius:var(--r-lg);font-size:14px;font-weight:500;box-shadow:0 4px 14px rgba(106,76,156,.15)}
+.nudge span{flex:1}
+.nudge .btn{flex:none;min-height:40px;background:var(--c2);border-color:var(--c2)}
+.nudge.warn{border-color:var(--res)}
+.nudge.warn .btn{display:none}
+/* Rate pulses gently until it has been tried once */
+.quick .rate.fresh{animation:ratePulse 1.8s ease-in-out infinite}
+@keyframes ratePulse{0%,100%{box-shadow:0 0 0 0 rgba(178,60,48,.45)}55%{box-shadow:0 0 0 7px rgba(178,60,48,0)}}
+@media(prefers-reduced-motion:reduce){.quick .rate.fresh{animation:none;box-shadow:0 0 0 2px rgba(178,60,48,.35)}}
 .steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px;padding:0}
 .steps button{width:100%;height:100%;display:flex;gap:7px;align-items:center;text-align:left;padding:9px 8px;border-radius:var(--r-lg);border:var(--hair) solid var(--line);background:var(--bg);font:inherit;color:var(--ink-2);cursor:pointer;
   transition:background .3s var(--ease),border-color .3s,color .3s}
@@ -87,8 +96,11 @@ h1{margin-bottom:10px}
 .noratings .tally,.noratings .pl .dot{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--ink-2);margin:-2px 0 10px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.mini.eye{padding:0;width:38px;height:38px;flex:none;display:inline-flex;align-items:center;justify-content:center}
-.eye svg{display:block;flex:none;width:20px;height:20px}
+.mini.rpill{display:inline-flex;align-items:center;gap:6px;padding:0 13px 0 10px;color:#B23C30;border-color:color-mix(in srgb,#B23C30 45%,var(--line))}
+.mini.rpill:hover{border-color:#B23C30}
+.rpill #eyeIco{display:flex}.rpill svg{display:block;width:18px;height:18px}
+.rpill.fresh{animation:ratePulse 1.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.rpill.fresh{animation:none;box-shadow:0 0 0 2px rgba(178,60,48,.35)}}
 .sumbar .btns{display:flex;gap:6px;flex:none}
 .mini.danger{color:var(--bal-0,#B23C30)}
 .mini.danger.arm{background:#B23C30;border-color:#B23C30;color:var(--on-fill)}
@@ -189,7 +201,10 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .sheet .off{opacity:.4;pointer-events:none}
 .sheet a.btn{width:100%;flex:none}
 
-.about{margin:22px 2px 0;font-size:13px;color:var(--ink-3)}
+.foot2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:22px 2px 0}
+.foot2 .about{flex:1}
+.ver{flex:none;padding:6px 0;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.about{margin:0;font-size:13px;color:var(--ink-3)}
 .about summary{cursor:pointer;display:inline-block;padding:6px 0;list-style:none}
 .about summary::-webkit-details-marker{display:none}
 .about summary::after{content:' +'}
@@ -209,12 +224,13 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 </head>
 <body>
 <div class="wrap">
-  <h1>Team Picker</h1>
+  <h1>Dav's Team Picker</h1>
   <ol class="steps" id="steps" aria-label="Steps">
     <li data-s="1"><button><span class="n">1</span><span><b>Players</b><small>Add, rate, select</small></span></button></li>
     <li data-s="2"><button><span class="n">2</span><span><b>Teams</b><small>Drag or swap</small></span></button></li>
     <li data-s="3"><button><span class="n">3</span><span><b>Share</b><small>Copy for WhatsApp</small></span></button></li>
   </ol>
+  <div class="nudge" id="nudge" hidden role="status"><span id="nudgeTxt"></span><button class="btn btn-primary" id="nudgeGo">Make teams</button></div>
 
   <section class="card setup screen" id="setup" data-scr="players">
     <div class="shd"><h2 class="shd-t">Who's IN?</h2> <span id="cnt"></span></div>
@@ -245,7 +261,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
   <div class="screen" id="board" data-scr="teams" hidden>
     <section class="card sumbar" id="sumbar">
       <div class="status" id="status" aria-live="polite"><b id="vs"></b><span id="vsNote"></span></div>
-      <div class="btns"><button class="mini eye" id="eye" aria-pressed="true" aria-label="Hide ratings" title="Hide ratings"></button></div>
+      <div class="btns"><button class="mini rpill" id="eye" aria-pressed="true" aria-label="Hide ratings"><span id="eyeIco"></span>Ratings</button></div>
     </section>
     <p class="tip">Drag the dots to reorder, or tap two players to swap.</p>
     <div class="teams" id="teams">
@@ -263,10 +279,13 @@ body.dragging,body.dragging *{cursor:grabbing!important}
     <div class="row2"><button class="btn" id="reshuf">Shuffle team order</button><button class="btn btn-wa" id="copy">Copy</button></div>
   </section>
 
+  <footer class="foot2">
   <details class="about">
     <summary>How it works</summary>
     <p>This is a static page with no build step, framework or server. Names stay in the browser that's using it: the player list, selection, ratings and sides are saved in that browser's local storage, so a reload keeps them, and nothing is sent anywhere. The starting list is part of the page, so anyone who opens it can see those names. The only outside request is for the Inter font from Google Fonts.</p>
   </details>
+  <span class="ver" title="Version">v1.4</span>
+  </footer>
 </div>
 
 <div class="acts off" id="acts"><div>
@@ -292,7 +311,7 @@ const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { 
 
 let ROSTER = DEFAULT.slice(), PICK = new Set(DEFAULT_PICK), editingList = false;
 /* Personal ratings: 1 high (green), 0 average or unrated (white), -1 low (amber). This browser only, never shared. */
-let RATE = {}, SHOWR = true, rating = false, ME = '';
+let RATE = {}, SHOWR = true, rating = false, ME = '', RATEUSED = false, EYEUSED = false;
 const rt = n => RATE[n] || 0;
 const CLS = v => v > 0 ? 'rh' : v < 0 ? 'rl' : 'ra';
 const DOT = n => '<i class="dot ' + CLS(rt(n)) + '" aria-hidden="true"></i>';
@@ -305,7 +324,7 @@ const where = n => whereIn(S, n);
 const label = t => t === 'bench' ? 'the subs bench' : (NM[t] || (t === 'a' ? 'Side 1' : 'Side 2'));
 
 /* Saved in this browser only, so a page reload keeps your sides. Fails quietly where storage is blocked. */
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({S, NM, ROSTER, PICK:[...PICK], RATE, SHOWR})); } catch (e) {} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({S, NM, ROSTER, PICK:[...PICK], RATE, SHOWR, RATEUSED, EYEUSED})); } catch (e) {} }
 function load(){
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -320,6 +339,8 @@ function load(){
     }
     if (d && d.RATE && typeof d.RATE === 'object') for (const [k, v] of Object.entries(d.RATE)) if (typeof k === 'string' && (v === 1 || v === -1)) RATE[k] = v;
     if (d && typeof d.SHOWR === 'boolean') SHOWR = d.SHOWR;
+    if (d && d.RATEUSED === true) RATEUSED = true;
+    if (d && d.EYEUSED === true) EYEUSED = true;
   } catch (e) {}
 }
 
@@ -354,6 +375,7 @@ function countLine(){
   $('rateBtn').hidden = editingList; $('editList').hidden = rating;
   $('legend').hidden = !rating;
   $('rateBtn').textContent = rating ? 'Done' : 'Rate';
+  $('rateBtn').classList.toggle('fresh', !RATEUSED && !rating);
   $('rateBtn').classList.toggle('done', rating);
   $('resetList').hidden = $('deleteAll').hidden = !editingList;
   disarm();
@@ -384,7 +406,7 @@ $('chips').addEventListener('click', e => {
 $('selAll').onclick = () => { ROSTER.forEach(n => PICK.add(n)); chipsHtml(); save(); };
 $('selNone').onclick = () => { PICK.clear(); chipsHtml(); save(); };
 $('editList').onclick = () => { editingList = !editingList; rating = false; chipsHtml(); };
-$('rateBtn').onclick = () => { rating = !rating; editingList = false; chipsHtml(); if (!rating) render(); };
+$('rateBtn').onclick = () => { rating = !rating; editingList = false; if (!RATEUSED) { RATEUSED = true; save(); } chipsHtml(); if (!rating) render(); };
 /* Revert: test names and selection back, current sides cleared */
 $('resetList').onclick = () => {
   ROSTER = DEFAULT.slice(); PICK = new Set(DEFAULT_PICK); S = {a:[], b:[], bench:[]}; hist = []; sel = null; editingList = false;
@@ -426,7 +448,7 @@ function setStep(n){
   document.querySelectorAll('#steps li').forEach(li => {
     const k = +li.dataset.s;
     li.classList.toggle('on', k === n);
-    li.querySelector('button').disabled = k === n || (k > 1 && !has);
+    li.querySelector('button').disabled = k === n;
     if (k === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
   });
 }
@@ -438,8 +460,9 @@ function go(name){
   if (name !== 'players' && !has()) name = 'players';
   if (location.hash.slice(1) !== name) location.hash = name; else show(name);
 }
+let rateOnArrival = false;
 function enterPlayers(){
-  editingList = false; rating = false;
+  editingList = false; rating = rateOnArrival; rateOnArrival = false;
   if (has()) {
     /* Show who is in the current sides as selected; anyone not in the list yet is added to it */
     all().forEach(n => { if (!ROSTER.some(x => low(x) === low(n))) ROSTER.push(n); });
@@ -470,6 +493,7 @@ function show(name){
   }
   if (curScr && from !== to) window.scrollTo(0, 0);
   document.body.dataset.scr = name;
+  hideNudge();
   curScr = name;
 }
 addEventListener('hashchange', () => {
@@ -479,8 +503,29 @@ addEventListener('hashchange', () => {
 });
 $('steps').addEventListener('click', e => {
   const li = e.target.closest('li'); if (!li || li.querySelector('button').disabled) return;
-  go(SCR[+li.dataset.s - 1]);
+  const k = +li.dataset.s;
+  /* No teams yet: offer to make them rather than doing nothing */
+  if (k > 1 && !has()) { nudge(); return; }
+  go(SCR[k - 1]);
 });
+let nudgeT;
+/* One prompt box under the steps, used for "make teams?" and "rate your players" */
+let nudgeAct = null;
+function nudge(){
+  const k = [...PICK].length;
+  showNudge(k < 2 ? 'Select at least 2 players first.' : 'Make teams from the ' + k + ' players selected?', k < 2 ? '' : 'Make teams', () => $('make').click());
+}
+function showNudge(txt, label, act){
+  const n = $('nudge');
+  n.classList.toggle('warn', !label);
+  $('nudgeTxt').textContent = txt; $('nudgeGo').textContent = label || 'OK'; nudgeAct = act;
+  const was = n.hidden; n.hidden = false;
+  if (DUR) n.animate(was ? [{opacity:0, transform:'translateY(-6px)'}, {opacity:1, transform:'none'}] : [{transform:'scale(1.02)'}, {transform:'none'}], {duration:260, easing:'ease-out'});
+  clearTimeout(nudgeT); nudgeT = setTimeout(hideNudge, 7000);
+}
+function hideNudge(){ clearTimeout(nudgeT); $('nudge').hidden = true; }
+$('nudgeGo').onclick = () => { hideNudge(); if (nudgeAct) nudgeAct(); };
+document.addEventListener('click', e => { if (!$('nudge').hidden && !e.target.closest('#nudge, #steps, #eye')) hideNudge(); });
 
 $('make').onclick = () => {
   if ($('names').value.trim()) addNames();
@@ -503,8 +548,15 @@ $('cancel').onclick = () => go('teams');
 /* Show or hide ratings, for when someone is looking over your shoulder */
 const EYE_ON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10Z"/><circle cx="10" cy="10" r="2.5"/></svg>';
 const EYE_OFF = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10Z"/><path d="M3 17 17 3"/></svg>';
-function eyeBtn(){ const e = $('eye'); e.innerHTML = SHOWR ? EYE_ON : EYE_OFF; e.setAttribute('aria-pressed', SHOWR); e.setAttribute('aria-label', SHOWR ? 'Hide ratings' : 'Show ratings'); e.title = e.getAttribute('aria-label'); }
-$('eye').onclick = () => { SHOWR = !SHOWR; render(); toast(SHOWR ? 'Ratings shown' : 'Ratings hidden'); };
+function eyeBtn(){ const e = $('eye'); $('eyeIco').innerHTML = SHOWR ? EYE_ON : EYE_OFF; e.setAttribute('aria-pressed', SHOWR); e.setAttribute('aria-label', SHOWR ? 'Hide ratings' : 'Show ratings'); e.title = e.getAttribute('aria-label'); e.classList.toggle('fresh', !EYEUSED); }
+$('eye').onclick = () => {
+  /* Nobody rated yet: point to step 1 instead of toggling nothing */
+  if (!Object.keys(RATE).length) {
+    showNudge('Rate your players on step 1 first.', 'Rate players', () => { rateOnArrival = true; go('players'); });
+    return;
+  }
+  EYEUSED = true; SHOWR = !SHOWR; render(); toast(SHOWR ? 'Ratings shown' : 'Ratings hidden');
+};
 
 const GRIP = '<span class="grip" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></span>';
 function rowHtml(n){
