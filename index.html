@@ -99,6 +99,9 @@ h1{margin-bottom:10px}
 .rh1{background:color-mix(in srgb,var(--ok) 40%,#fff);box-shadow:inset 0 0 0 1.5px var(--ok)}
 .rl1{background:color-mix(in srgb,#E0A32E 40%,#fff);box-shadow:inset 0 0 0 1.5px #E0A32E}
 .legend{cursor:pointer;user-select:none;-webkit-user-select:none}
+.legend{gap:4px 4px!important}
+.legend span{padding:2px 5px;margin:0;border-radius:999px;transition:background .2s,color .2s,box-shadow .2s}
+.legend span.hit{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1.5px var(--ink-4)}
 .chip .dot{margin-left:-3px}
 .chip[aria-pressed=true] .ra{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6);background:transparent}
 .chips.rating .chip{background:var(--bg);color:var(--ink);border-color:var(--line)}
@@ -343,7 +346,14 @@ const LEVELS = () => FIVE ? [2, 1, 0, -1, -2] : [2, 0, -2];
 const NEXT = () => FIVE ? {0:1, 1:2, 2:-1, '-1':-2, '-2':0} : {0:2, 2:-2, '-2':0};
 function legendHtml(){
   const lab = FIVE ? {2:'High', 1:'Above', 0:'Average', '-1':'Below', '-2':'Low'} : {2:'High', 0:'Average or unrated', '-2':'Low'};
-  $('legend').innerHTML = LEVELS().map(v => '<span><i class="dot ' + CLS(v) + '"></i>' + lab[v] + '</span>').join('');
+  $('legend').innerHTML = LEVELS().map(v => '<span data-v="' + v + '"><i class="dot ' + CLS(v) + '"></i>' + lab[v] + '</span>').join('');
+}
+/* Light up the key entry for the level just given */
+let hitT;
+function hitLegend(v){
+  clearTimeout(hitT);
+  $('legend').querySelectorAll('span').forEach(sp => sp.classList.toggle('hit', +sp.dataset.v === v));
+  hitT = setTimeout(() => $('legend').querySelectorAll('.hit').forEach(sp => sp.classList.remove('hit')), 1400);
 }
 let S = {a:[], b:[], bench:[]}, NM = {a:'Bibs', b:'Colours'}, hist = [], sel = null, drag = null, V = null, editing = false;
 const cur = () => V || S;
@@ -426,6 +436,7 @@ $('chips').addEventListener('click', e => {
     if (next) RATE[n] = next; else delete RATE[n];
     c.querySelector('.dot').className = 'dot ' + CLS(next) + (DUR ? ' bump' : '');
     c.setAttribute('aria-label', n + ', ' + RNAME[next] + '. Tap to change');
+    hitLegend(next);
     save(); return;
   }
   if (editingList) {
