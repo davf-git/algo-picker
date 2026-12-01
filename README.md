@@ -16,7 +16,7 @@ A one-page tool for splitting a group of players into two sides for a kickabout.
 
 The app opens in a dark "terminal" look; **Light mode** at the foot of the page switches to the light look (remembered per browser). The dark look lives in `theme-dark.css`, loaded after the base styles.
 
-In Rate mode, tapping the key switches between 3 levels (high, average, low) and 5 (adding above and below average). Going back to 3, anyone above average becomes high and anyone below becomes low.
+Rate mode also has **Clear ratings** (tap twice to confirm), which wipes all ratings in that browser. In Rate mode, tapping the key switches between 3 levels (high, average, low) and 5 (adding above and below average). Going back to 3, anyone above average becomes high and anyone below becomes low.
 
 ## How it works
 

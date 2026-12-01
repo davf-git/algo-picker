@@ -270,6 +270,7 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.getEle
       <button class="mini" id="editList">Edit list</button>
       <button class="mini" id="resetList" hidden>Revert to test names</button>
       <button class="mini danger" id="deleteAll" hidden>Delete all</button>
+      <button class="mini danger" id="clearRates" hidden>Clear ratings</button>
     </div>
     <div class="legend" id="legend" hidden></div>
     <div class="chips" id="chips" role="group" aria-label="Players"></div>
@@ -431,6 +432,8 @@ function countLine(){
   $('rateBtn').classList.toggle('fresh', !RATEUSED && !rating);
   $('rateBtn').classList.toggle('done', rating);
   $('resetList').hidden = $('deleteAll').hidden = !editingList;
+  $('clearRates').hidden = !rating;
+  disarmRates();
   disarm();
   $('editList').textContent = editingList ? 'Done' : 'Edit list';
   $('editList').classList.toggle('done', editingList);
@@ -477,6 +480,15 @@ $('resetList').onclick = () => {
 };
 /* Delete all: empties the list and clears the sides. Needs a second tap within 3 seconds. */
 let armT;
+/* Clear ratings: shown in Rate mode. Needs a second tap within 3 seconds. */
+let rateArmT;
+function disarmRates(){ clearTimeout(rateArmT); const d = $('clearRates'); if (!d) return; d.classList.remove('arm'); d.textContent = 'Clear ratings'; }
+$('clearRates').onclick = () => {
+  const d = $('clearRates');
+  if (!Object.keys(RATE).length) { toast('No ratings to clear'); return; }
+  if (!d.classList.contains('arm')) { d.classList.add('arm'); d.textContent = 'Tap again to clear'; clearTimeout(rateArmT); rateArmT = setTimeout(disarmRates, 3000); return; }
+  RATE = {}; save(); chipsHtml(); render(); toast('All ratings cleared');
+};
 function disarm(){ clearTimeout(armT); const d = $('deleteAll'); d.classList.remove('arm'); d.textContent = 'Delete all'; }
 $('deleteAll').onclick = () => {
   const d = $('deleteAll');
