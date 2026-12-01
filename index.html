@@ -23,7 +23,13 @@
   --r-sm:6px;--r-md:8px;--r-lg:10px;--hair:.5px;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--surface-3);color:var(--ink);font:15px/1.4 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--surface-3);color:var(--ink);font:15px/1.4 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent;transition:background-color .45s ease}
+/* Each screen has its own colour: the step's number, the lit step, and a faint wash behind the page */
+:root{--c1:#2557C7;--c2:#6A4C9C;--c3:#1E8A4C}
+body[data-scr=players]{background:#EEF3FC}
+body[data-scr=teams]{background:#F3EFF9}
+body[data-scr=share]{background:#ECF6F0}
+.steps li[data-s="1"]{--c:var(--c1)}.steps li[data-s="2"]{--c:var(--c2)}.steps li[data-s="3"]{--c:var(--c3)}
 .wrap{max-width:760px;margin:0 auto;padding:18px 14px 104px}
 h1{font-size:20px;font-weight:600;margin:0 0 2px}
 .hint{font-size:13px;color:var(--ink-2);margin:0 0 14px}
@@ -34,10 +40,10 @@ h1{margin-bottom:10px}
 .steps button:disabled{cursor:default}
 .steps button:not(:disabled):hover{border-color:var(--ink-4)}
 .steps button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-.steps .n{flex:none;font-size:34px;line-height:36px;font-weight:600;letter-spacing:-.02em;color:var(--ink-2);font-variant-numeric:tabular-nums;transition:color .3s}
+.steps .n{flex:none;font-size:34px;line-height:36px;font-weight:600;letter-spacing:-.02em;color:var(--c);font-variant-numeric:tabular-nums;transition:color .3s}
 .steps b{display:block;font-size:14px;font-weight:600;color:var(--ink);line-height:1.2;transition:color .3s}
 .steps small{display:block;font-size:12px;line-height:1.3;margin-top:1px}
-.steps .on button{background:var(--brand);border-color:var(--brand);color:var(--on-brand-soft)}
+.steps .on button{background:var(--c);border-color:var(--c);color:rgba(255,255,255,.8)}
 .steps .on b{color:var(--on-fill)}
 .steps .on .n{color:var(--on-fill)}
 @media(max-width:380px){.steps button{gap:5px;padding:8px 6px}.steps .n{font-size:30px}}
@@ -46,6 +52,10 @@ h1{margin-bottom:10px}
 .setup label,.shd{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
 .shd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:15px}
 .shd span{font-size:13px;font-weight:400;color:var(--ink-2)}.shd span b{color:var(--ink);font-weight:600}
+.shd-t{margin:0;font-size:22px;line-height:1.1;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.shd{align-items:center}
+.shd .big{display:inline-block;font-size:26px;line-height:1;font-weight:600;color:var(--c1);font-variant-numeric:tabular-nums;margin-right:3px;vertical-align:-2px}
+.shd .vs{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--brand-tint);color:var(--c1);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
 .chip{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface-3);font:inherit;font-size:14px;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;
   transition:background .18s,color .18s,border-color .18s;user-select:none;-webkit-user-select:none}
@@ -82,7 +92,11 @@ h1{margin-bottom:10px}
 .sumbar .btns{display:flex;gap:6px;flex:none}
 .mini.danger{color:var(--bal-0,#B23C30)}
 .mini.danger.arm{background:#B23C30;border-color:#B23C30;color:var(--on-fill)}
+.quick .rate{margin-left:auto;order:9;color:#B23C30;border-color:color-mix(in srgb,#B23C30 45%,var(--line))}
+.quick .rate:not(.done):hover{border-color:#B23C30}
 .quick .done{color:var(--on-fill);background:var(--link);border-color:var(--link)}
+.addbox{background:var(--surface-3);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px 12px 10px}
+.addbox textarea{background:var(--bg)}
 .addrow{display:flex;gap:8px;align-items:stretch}
 .addrow textarea{min-height:46px;height:46px;flex:1}
 .addrow .btn{flex:none}
@@ -98,10 +112,16 @@ textarea:focus{outline:2px solid var(--link);outline-offset:1px;background:var(-
 .status b{font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;transition:color .3s}
 .status.uneven b{color:var(--res)}
 
+.tip{margin:-2px 2px 10px;font-size:13px;color:var(--ink-2)}
 .teams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .team{background:var(--bg);border:var(--hair) solid var(--line);border-radius:var(--r-lg);padding:8px}
 .thd{display:flex;align-items:center;gap:8px;background:var(--brand);border-radius:var(--r-sm);padding:6px 10px;margin-bottom:6px}
 .tname{flex:1;font:inherit;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--on-fill);background:transparent;border:0;border-bottom:1px dotted var(--on-brand-soft);border-radius:0;padding:2px 0;outline:none}
+.ren{flex:none;width:30px;height:30px;margin:-6px -4px -6px -6px;display:grid;place-items:center;background:transparent;border:0;border-radius:var(--r-sm);color:var(--on-brand-soft);cursor:pointer;padding:0}
+.ren svg{width:15px;height:15px}
+.ren:hover{color:var(--on-fill);background:rgba(255,255,255,.12)}
+.ren:focus-visible{outline:2px solid var(--on-fill);outline-offset:-2px}
+.tname:focus + .ren{display:none}
 .tname:focus{border-bottom-style:solid;border-bottom-color:var(--on-fill);text-transform:none;letter-spacing:0;font-size:16px}
 .thd span{font-size:12px;color:var(--on-brand-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 .list{position:relative;display:flex;flex-direction:column;gap:5px;min-height:44px}
@@ -158,6 +178,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .sheet p{font-size:13px;color:var(--ink-2);margin:0 0 12px}
 .sheet pre{overflow:auto;margin:0 0 12px;padding:12px 14px;background:#E7F6E9;border-radius:var(--r-lg);font:14px/1.5 var(--font);white-space:pre-wrap;user-select:text;-webkit-user-select:text;min-height:120px}
 .sheet .row2{display:flex;gap:8px}
+#reshuf{flex:1.5;white-space:nowrap}
 .picker{display:block;margin:0 0 12px;padding:10px 12px 12px;background:var(--brand-tint);border:1.5px solid color-mix(in srgb,var(--link) 35%,transparent);border-radius:var(--r-lg);transition:background .25s,border-color .25s}
 .picker b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;font-weight:600;margin:0 0 8px}
 .picker b span{font-size:12px;font-weight:500;color:var(--res)}
@@ -168,6 +189,14 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .sheet .off{opacity:.4;pointer-events:none}
 .sheet a.btn{width:100%;flex:none}
 
+.about{margin:22px 2px 0;font-size:13px;color:var(--ink-3)}
+.about summary{cursor:pointer;display:inline-block;padding:6px 0;list-style:none}
+.about summary::-webkit-details-marker{display:none}
+.about summary::after{content:' +'}
+.about[open] summary::after{content:' −'}
+.about summary:hover{color:var(--ink-2)}
+.about summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.about p{margin:4px 0 0;line-height:1.5;color:var(--ink-2);max-width:60ch}
 .reveal{animation:reveal .45s var(--ease)}
 @keyframes reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:520px){
@@ -188,23 +217,25 @@ body.dragging,body.dragging *{cursor:grabbing!important}
   </ol>
 
   <section class="card setup screen" id="setup" data-scr="players">
-    <div class="shd">Who's playing? <span id="cnt"></span></div>
+    <div class="shd"><h2 class="shd-t">Who's IN?</h2> <span id="cnt"></span></div>
     <div class="quick">
       <button class="mini" id="selAll">Select all</button>
       <button class="mini" id="selNone">Clear</button>
-      <button class="mini" id="rateBtn">Rate</button>
+      <button class="mini rate" id="rateBtn">Rate</button>
       <button class="mini" id="editList">Edit list</button>
       <button class="mini" id="resetList" hidden>Revert to test names</button>
       <button class="mini danger" id="deleteAll" hidden>Delete all</button>
     </div>
     <div class="legend" id="legend" hidden><span><i class="dot rh"></i>High</span><span><i class="dot ra"></i>Average or unrated</span><span><i class="dot rl"></i>Low</span></div>
     <div class="chips" id="chips" role="group" aria-label="Players"></div>
-    <label for="names">Add players</label>
-    <div class="addrow">
-      <textarea id="names" rows="1" placeholder="Names, separated by commas" autocomplete="off" spellcheck="false"></textarea>
-      <button class="btn" id="add">Add</button>
+    <div class="addbox">
+      <label for="names">Add players</label>
+      <div class="addrow">
+        <textarea id="names" rows="1" placeholder="e.g. Sam, Jo, Kez" autocomplete="off" spellcheck="false"></textarea>
+        <button class="btn" id="add">Add</button>
+      </div>
+      <p class="note">Names already in the list get selected. New names are added and selected.</p>
     </div>
-    <p class="note">Names already in the list get selected. New names are added and selected.</p>
     <div class="foot">
       <button class="btn" id="cancel" hidden>Cancel</button>
       <button class="btn btn-primary" id="make" disabled>Make teams</button>
@@ -216,11 +247,12 @@ body.dragging,body.dragging *{cursor:grabbing!important}
       <div class="status" id="status" aria-live="polite"><b id="vs"></b><span id="vsNote"></span></div>
       <div class="btns"><button class="mini eye" id="eye" aria-pressed="true" aria-label="Hide ratings" title="Hide ratings"></button></div>
     </section>
+    <p class="tip">Drag the dots to reorder, or tap two players to swap.</p>
     <div class="teams" id="teams">
-      <section class="team" data-t="a"><div class="thd"><input class="tname" id="name-a" maxlength="24" aria-label="First side name"><span id="hd-a"></span></div><div class="tally" id="ty-a"></div><div class="list" id="l-a"></div></section>
-      <section class="team" data-t="b"><div class="thd"><input class="tname" id="name-b" maxlength="24" aria-label="Second side name"><span id="hd-b"></span></div><div class="tally" id="ty-b"></div><div class="list" id="l-b"></div></section>
+      <section class="team" data-t="a"><div class="thd"><input class="tname" id="name-a" maxlength="24" aria-label="First side name"><button class="ren" data-for="name-a" aria-label="Rename this side"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 4l3 3"/></svg></button><span id="hd-a"></span></div><div class="tally" id="ty-a"></div><div class="list" id="l-a"></div></section>
+      <section class="team" data-t="b"><div class="thd"><input class="tname" id="name-b" maxlength="24" aria-label="Second side name"><button class="ren" data-for="name-b" aria-label="Rename this side"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 4l3 3"/></svg></button><span id="hd-b"></span></div><div class="tally" id="ty-b"></div><div class="list" id="l-b"></div></section>
     </div>
-    <section class="bench" id="benchBox" data-t="bench"><h2>Sitting out <span id="hd-bench"></span></h2><div class="list" id="l-bench"></div></section>
+    <section class="bench" id="benchBox" data-t="bench"><h2>Subs bench <span id="hd-bench"></span></h2><div class="list" id="l-bench"></div></section>
   </div>
 
   <section class="card sheet screen" id="sheet" data-scr="share" hidden aria-labelledby="shH">
@@ -228,8 +260,13 @@ body.dragging,body.dragging *{cursor:grabbing!important}
     <p class="sub">Names are shuffled within each side, so the list gives nothing away about who was picked first.</p>
     <label class="picker" id="pickerRow"><b>Who picked the teams? <span>Needed to share</span></b><select id="me"></select></label>
     <pre id="shTxt"></pre>
-    <div class="row2"><button class="btn" id="reshuf">Shuffle again</button><button class="btn btn-wa" id="copy">Copy</button></div>
+    <div class="row2"><button class="btn" id="reshuf">Shuffle team order</button><button class="btn btn-wa" id="copy">Copy</button></div>
   </section>
+
+  <details class="about">
+    <summary>How it works</summary>
+    <p>This is a static page with no build step, framework or server. Names stay in the browser that's using it: the player list, selection, ratings and sides are saved in that browser's local storage, so a reload keeps them, and nothing is sent anywhere. The starting list is part of the page, so anyone who opens it can see those names. The only outside request is for the Inter font from Google Fonts.</p>
+  </details>
 </div>
 
 <div class="acts off" id="acts"><div>
@@ -265,7 +302,7 @@ const cur = () => V || S;
 const all = () => S.a.concat(S.b, S.bench);
 const whereIn = (D, n) => ['a','b','bench'].find(t => D[t].includes(n));
 const where = n => whereIn(S, n);
-const label = t => t === 'bench' ? 'the bench' : (NM[t] || (t === 'a' ? 'Side 1' : 'Side 2'));
+const label = t => t === 'bench' ? 'the subs bench' : (NM[t] || (t === 'a' ? 'Side 1' : 'Side 2'));
 
 /* Saved in this browser only, so a page reload keeps your sides. Fails quietly where storage is blocked. */
 function save(){ try { localStorage.setItem(KEY, JSON.stringify({S, NM, ROSTER, PICK:[...PICK], RATE, SHOWR})); } catch (e) {} }
@@ -306,9 +343,12 @@ function chipsHtml(popNames = []){
     '<p class="note">The list is empty. Add players below.</p>';
   countLine();
 }
+let lastK = null;
 function countLine(){
   const k = [...PICK].length;
-  $('cnt').innerHTML = editingList ? 'Tap a name to remove it' : rating ? 'Tap a name to change its rating' : (k ? '<b>' + k + '</b> selected · ' + Math.ceil(k / 2) + ' v ' + Math.floor(k / 2) : 'None selected');
+  $('cnt').innerHTML = editingList ? 'Tap a name to remove it' : rating ? 'Tap a name to change its rating' : (k ? '<b class="big" id="bigN">' + k + '</b>selected<span class="vs">' + Math.ceil(k / 2) + ' v ' + Math.floor(k / 2) + '</span>' : 'None selected');
+  if (DUR && k !== lastK && $('bigN') && lastK !== null) $('bigN').animate([{transform:'scale(1.25)'}, {transform:'none'}], {duration:260, easing:'ease-out'});
+  lastK = k;
   $('make').disabled = editingList || rating || k < 2;
   $('selAll').hidden = $('selNone').hidden = editingList || rating;
   $('rateBtn').hidden = editingList; $('editList').hidden = rating;
@@ -429,6 +469,7 @@ function show(name){
     el.animate([{opacity:0, transform:'translateX(' + dir * 28 + 'px)'}, {opacity:1, transform:'none'}], {duration:320, easing:'cubic-bezier(.2,.8,.2,1)'});
   }
   if (curScr && from !== to) window.scrollTo(0, 0);
+  document.body.dataset.scr = name;
   curScr = name;
 }
 addEventListener('hashchange', () => {
@@ -475,7 +516,7 @@ function render(){
   const D = cur();
   ['a','b','bench'].forEach(t => {
     $('l-' + t).innerHTML = D[t].map(rowHtml).join('') +
-      (t === 'bench' && !D.bench.length ? '<p class="empty">Nobody. Drag a player here to sit them out.</p>' : '');
+      (t === 'bench' && !D.bench.length ? '<p class="empty">Empty. Drag a player here to make them a sub.</p>' : '');
   });
   $('hd-a').textContent = D.a.length; $('hd-b').textContent = D.b.length;
   ['a','b'].forEach(t => {
@@ -488,7 +529,7 @@ function render(){
   const diff = Math.abs(D.a.length - D.b.length);
   $('vs').textContent = D.a.length + ' v ' + D.b.length;
   $('status').classList.toggle('uneven', diff > 1);
-  $('vsNote').textContent = [all().length + ' players', diff > 1 ? 'uneven' : '', D.bench.length ? D.bench.length + ' sitting out' : ''].filter(Boolean).join(' · ');
+  $('vsNote').textContent = [all().length + ' players', diff > 1 ? 'uneven' : '', D.bench.length ? D.bench.length + ' on the subs bench' : ''].filter(Boolean).join(' · ');
   const on = !!sel && where(sel);
   $('teams').classList.toggle('picking', !!on); $('benchBox').classList.toggle('picking', !!on);
   $('undo').disabled = !hist.length;
@@ -594,13 +635,14 @@ $('undo').onclick = () => {
   if (!hist.length) return;
   const before = snapRects(); S = hist.pop(); sel = null; render(); animate(before, []);
 };
-/* Shuffle: new random sides from everyone not sitting out, sizes kept as even as possible */
+/* Shuffle: new random sides from everyone not on the subs bench, sizes kept as even as possible */
 $('shuffle').onclick = () => {
   change(() => { const sh = shuffled(S.a.concat(S.b)); S.a = []; S.b = []; sh.forEach((n, i) => S[i % 2 ? 'b' : 'a'].push(n)); });
   toast('New random sides');
 };
 
-/* Side names */
+/* Side names: tap the name or the pencil to rename */
+document.querySelectorAll('.ren').forEach(b => b.addEventListener('click', () => { const i = $(b.dataset.for); i.focus(); i.select(); }));
 ['a','b'].forEach(t => {
   const el = $('name-' + t);
   el.addEventListener('input', () => { NM[t] = el.value.trim(); save(); });
@@ -614,7 +656,7 @@ let body = '';
 function shuffleBody(){
   const part = t => '*' + label(t) + '* (' + S[t].length + ')\n' + shuffled(S[t]).join('\n');
   body = part('a') + '\n\n' + part('b');
-  if (S.bench.length) body += '\n\n_Sitting out:_ ' + shuffled(S.bench).join(', ');
+  if (S.bench.length) body += '\n\n_Subs:_ ' + shuffled(S.bench).join(', ');
 }
 /* "Picked by" comes from the player list, whether or not that person is playing.
    It starts blank every time the sheet opens, so nobody shares under the last picker's name. */

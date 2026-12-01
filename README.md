@@ -5,7 +5,7 @@ A one-page tool for splitting a group of players into two sides for a kickabout.
 1. Tap names in the player list to select who's playing. To add players, type or paste names (commas or new lines) and press **Add**. Names already in the list get selected, and new ones are added and selected. **Edit list** removes names, and offers **Revert to test names** and **Delete all** (tap twice to confirm). The starting list is in `players.js`.
 2. Press **Make teams** to split them at random.
 3. Adjust the sides:
-   - Drag a player by the grip (the six dots) to move them to the other side, to a different spot, or to the bench.
+   - Drag a player by the grip (the six dots) to move them to the other side, to a different spot, or to the subs bench.
    - Tap one player, then another, to swap the two.
    - **Shuffle** makes new random sides. **Undo** steps back.
    - Tap a side's name to rename it.
