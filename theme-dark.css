@@ -158,3 +158,10 @@ textarea::placeholder{color:var(--ink-3)}
 .legend .dot{width:9px;height:9px}
 .themeBtn{border-radius:3px;border-color:var(--line);color:var(--ink-2)}
 .themeBtn:hover{color:var(--glow);border-color:var(--line-hi)}
+
+/* The current tab's outline carries on round the folder, in that step's colour */
+body[data-scr=players]{--edge:rgba(92,225,230,.55)}
+body[data-scr=teams]{--edge:rgba(199,146,234,.55)}
+body[data-scr=share]{--edge:rgba(61,255,143,.55)}
+.folder{border-color:var(--edge,var(--line));transition:background-color .45s ease,border-color .45s ease}
+.steps .on button{border-color:var(--edge,var(--line-hi));border-top-color:var(--c)}
