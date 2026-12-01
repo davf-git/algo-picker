@@ -156,3 +156,5 @@ textarea::placeholder{color:var(--ink-3)}
 .legend{font-size:11px;letter-spacing:-.03em}
 .legend span{padding:2px 4px;gap:4px}
 .legend .dot{width:9px;height:9px}
+.themeBtn{border-radius:3px;border-color:var(--line);color:var(--ink-2)}
+.themeBtn:hover{color:var(--glow);border-color:var(--line-hi)}
