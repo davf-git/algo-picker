@@ -232,3 +232,7 @@ html.light #editList.fresh{animation-name:editPulseL}
 
 /* Folder and the current tab share one solid fill, so they read as a single piece (no grid line or colour step at the join) */
 .folder,.steps .on button{background:linear-gradient(var(--tint),var(--tint)),var(--page)}
+
+/* Cover the folder's top line under the current tab, however the browser rounds the edges */
+.steps .on button{position:relative}
+.steps .on button::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:4px;background:linear-gradient(var(--tint),var(--tint)),var(--page);pointer-events:none}
