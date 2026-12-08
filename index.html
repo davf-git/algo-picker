@@ -257,6 +257,21 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .gtab{font:inherit;font-size:12px;font-weight:600;color:var(--ink-3);background:none;border:1px solid transparent;border-bottom:0;border-radius:var(--r-md) var(--r-md) 0 0;padding:7px 9px;white-space:nowrap;margin-bottom:-1px;cursor:pointer}
 .gtab.on{color:var(--ink);border-color:var(--line);background:var(--bg)}
 .gtab:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+.welcome{text-align:left;padding:18px 18px 12px}
+.w-kick{margin:0 0 4px;font-size:12px;color:var(--ink-3)}
+.guide.welcome h2{font-size:24px;line-height:1.1;margin:0 0 8px;color:var(--glow,var(--ink))}
+.w-lead{font-size:14px;color:var(--ink-2);margin:0 0 14px}
+.w-steps{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}
+.w-steps li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
+.w-steps b{font-size:24px;line-height:1;width:22px;text-align:center}
+.w-steps li:nth-child(1) b{color:var(--c1)}.w-steps li:nth-child(2) b{color:var(--c2)}.w-steps li:nth-child(3) b{color:var(--c3)}
+.w-steps strong{color:var(--ink);margin-right:6px}
+.w-go{width:100%;min-height:50px;font-size:16px;margin:0 0 14px}
+.w-tz{font-size:13px;line-height:1.5;color:var(--ink-2);border:1px dashed var(--line);border-radius:var(--r-md);padding:10px 12px;margin:0 0 6px}
+.w-tz b{color:var(--ink)}
+.w-how{display:block;margin:0 auto}
+.faq.ping{animation:faqPing 1.2s ease-out 2}
+@keyframes faqPing{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--link) 60%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
 .linkrow{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 14px}
 .linkrow code{display:block;width:100%;font:inherit;font-size:13px;color:var(--ink);background:var(--surface-3,#fff);border:1px solid var(--line);border-radius:var(--r-md);padding:9px 10px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .guide a{color:var(--link);text-underline-offset:3px}
@@ -296,6 +311,21 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.docume
 <body>
 <div class="wrap">
   <div class="topbar"><h1>Dav's Team Picker</h1><button class="mini faq" id="guideBtn" aria-haspopup="dialog">FAQ</button></div>
+  <div class="gscrim wscrim" id="welcome" hidden>
+  <section class="guide welcome" id="wcard" role="dialog" aria-modal="true" aria-labelledby="wH">
+    <p class="w-kick">&gt; welcome</p>
+    <h2 id="wH">Dav's Team Picker</h2>
+    <p class="w-lead">Pick fair teams for a kickabout in a minute. Free, no sign-up, nothing to install.</p>
+    <ol class="w-steps">
+      <li><b>1</b><span><strong>Players</strong> Tap who's in</span></li>
+      <li><b>2</b><span><strong>Teams</strong> Juggle, drag or swap</span></li>
+      <li><b>3</b><span><strong>Share</strong> Copy to WhatsApp</span></li>
+    </ol>
+    <button class="btn btn-primary w-go" id="wGo">Start picking teams</button>
+    <div class="w-tz"><b>Running a whole club?</b> TeemEzy is the full grassroots management experience: sessions, players, payments and team picking in one app. <a href="https://teemezy.com" target="_blank" rel="noopener">Visit teemezy.com</a></div>
+    <button class="guideLink w-how" id="wHow">How to use it</button>
+  </section>
+  </div>
   <div class="gscrim" id="gscrim" hidden>
   <section class="guide" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideH">
     <div class="guide-top"><h2 id="guideH">FAQ</h2><button class="mini" id="guideClose">Got it</button></div>
@@ -712,12 +742,26 @@ const EYE_OFF = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stro
 function eyeBtn(){ const e = $('eye'); $('eyeIco').innerHTML = SHOWR ? EYE_ON : EYE_OFF; e.setAttribute('aria-pressed', SHOWR); e.setAttribute('aria-label', SHOWR ? 'Hide ratings' : 'Show ratings'); e.title = e.getAttribute('aria-label'); e.classList.toggle('fresh', !EYEUSED); }
 /* Quick guide: opens by itself on a first visit, then only from the footer link */
 const GKEY = 'team-picker.guide';
+/* Closing a pop-up shrinks it into the FAQ button, so people see where to find it again */
+function shrinkToFaq(scrim, card, done){
+  const fin = () => { scrim.hidden = true; document.body.classList.remove('modal'); done && done();
+    const f = $('guideBtn'); f.classList.remove('ping'); void f.offsetWidth; f.classList.add('ping'); };
+  if (!DUR) return fin();
+  const a = card.getBoundingClientRect(), b = $('guideBtn').getBoundingClientRect();
+  const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+  scrim.animate([{background:getComputedStyle(scrim).backgroundColor}, {background:'transparent'}], {duration:420, fill:'forwards'});
+  card.animate([{transform:'none', opacity:1, borderRadius:getComputedStyle(card).borderRadius},
+                {transform:'translate(' + dx + 'px,' + dy + 'px) scale(' + (b.width / a.width) + ',' + (b.height / a.height) + ')', opacity:.15, borderRadius:'40px'}],
+    {duration:420, easing:'cubic-bezier(.5,0,.3,1)'}).onfinish = fin;
+}
 function showGuide(on){
-  const sc = $('gscrim'); sc.hidden = !on; document.body.classList.toggle('modal', on);
+  const sc = $('gscrim');
+  if (!on) { if (sc.hidden) return; try { localStorage.setItem(GKEY, 'seen'); } catch (e) {} shrinkToFaq(sc, $('guide')); return; }
+  sc.hidden = false; document.body.classList.add('modal');
   if (on) {
     if (DUR) { sc.animate([{opacity:0}, {opacity:1}], {duration:200}); $('guide').animate([{opacity:0, transform:'translateY(10px) scale(.98)'}, {opacity:1, transform:'none'}], {duration:280, easing:'cubic-bezier(.2,.8,.2,1)'}); }
     $('guide').scrollTop = 0; setTimeout(() => $('guideClose').focus(), 50);
-  } else { try { localStorage.setItem(GKEY, 'seen'); } catch (e) {} }
+  }
 }
 $('guideClose').onclick = () => showGuide(false);
 $('gscrim').addEventListener('click', e => { if (e.target === $('gscrim')) showGuide(false); });
@@ -732,7 +776,19 @@ document.querySelectorAll('.gtab').forEach(t => t.addEventListener('click', () =
   document.querySelectorAll('.gtab').forEach(x => { const on = x === t; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); $(x.dataset.p).hidden = !on; });
   $('guide').scrollTop = 0;
 }));
-try { if (localStorage.getItem(GKEY) !== 'seen') showGuide(true); } catch (e) {}
+/* Welcome: first visit only */
+const WKEY = 'team-picker.welcome';
+function closeWelcome(then){
+  try { localStorage.setItem(WKEY, 'seen'); } catch (e) {}
+  shrinkToFaq($('welcome'), $('wcard'), then);
+}
+$('wGo').onclick = () => closeWelcome();
+$('wHow').onclick = () => { try { localStorage.setItem(WKEY, 'seen'); } catch (e) {} $('welcome').hidden = true; showGuide(true); };
+$('welcome').addEventListener('click', e => { if (e.target === $('welcome')) closeWelcome(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('welcome').hidden) closeWelcome(); });
+let firstVisit = true;
+try { firstVisit = localStorage.getItem(WKEY) !== 'seen'; } catch (e) {}
+if (firstVisit) { $('welcome').hidden = false; document.body.classList.add('modal'); setTimeout(() => $('wGo').focus(), 60); }
 /* Light / dark switch in the footer, remembered in this browser */
 function themeLabel(){ const dark = !document.documentElement.classList.contains('light'); $('themeBtn').textContent = dark ? 'Light mode' : 'Dark mode'; $('themeBtn').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); }
 $('themeBtn').onclick = () => {
