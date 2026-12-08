@@ -227,6 +227,16 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .themeBtn:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .ver{flex:none;padding:6px 0;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .about{margin:0;font-size:13px;color:var(--ink-3)}
+.footl{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px}
+.guideLink{font:inherit;font-size:13px;color:var(--link);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.guideLink:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.guide{background:var(--bg);border:1px solid var(--line-hi,var(--line));border-radius:var(--r-lg);padding:12px 14px 4px;margin:0 0 14px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.guide-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.guide h2{margin:0;font-size:16px;font-weight:700;color:var(--ink)}
+.guide p{margin:0 0 10px}
+.guide b{color:var(--ink)}
+.guide em{color:var(--ink);font-style:italic}
+.guide .guide-foot{color:var(--ink-3)}
 .about summary{cursor:pointer;display:inline-block;padding:6px 0;list-style:none}
 .about summary::-webkit-details-marker{display:none}
 .about summary::after{content:' +'}
@@ -253,6 +263,13 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.docume
 <body>
 <div class="wrap">
   <h1>Dav's Team Picker</h1>
+  <section class="guide" id="guide" hidden aria-labelledby="guideH">
+    <div class="guide-top"><h2 id="guideH">Quick guide</h2><button class="mini" id="guideClose">Got it</button></div>
+    <p><b>1 Players.</b> Tap names to mark who's IN. To start with your own squad: Edit list → Delete all (tap twice), then add a list of names in the box, separated by commas. Rating is optional: tap a name to cycle it through green (high), white (average) and amber (low), <em>for your eyes only</em>. Tap the colour key while rating to switch to 5 levels, which adds above and below average; switching back to 3 turns those into high and low. Clear ratings wipes them all.</p>
+    <p><b>2 Teams.</b> Make teams splits everyone at random. Drag a player by the dots to move them, or tap two players to swap. Shuffle gives new random sides. There's even a 'subs bench' if that is required. Tap a team name to rename it. Ratings hides or shows the dots.</p>
+    <p><b>3 Share.</b> Choose who picked the teams, then Copy and paste into your WhatsApp group. Names are shuffled, so the order gives nothing away.</p>
+    <p class="guide-foot">Your list, ratings and teams stay on this device only.</p>
+  </section>
   <ol class="steps" id="steps" aria-label="Steps">
     <li data-s="1"><button><span class="n">1</span><span><b>Players</b><small>Add, rate, select</small></span></button></li>
     <li data-s="2"><button><span class="n">2</span><span><b>Teams</b><small>Drag or swap</small></span></button></li>
@@ -312,10 +329,11 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.docume
   </div>
 
   <footer class="foot2">
+  <div class="footl"><button class="guideLink" id="guideBtn">Quick guide</button>
   <details class="about">
     <summary>How it works</summary>
-    <p>This is a static page with no build step, framework or server. Names stay in the browser that's using it: the player list, selection, ratings and sides are saved in that browser's local storage, so a reload keeps them, and nothing is sent anywhere. The starting list is part of the page, so anyone who opens it can see those names. The only outside request is for the Inter font from Google Fonts.</p>
-  </details>
+    <p>This is a static page with no build step, framework or server. Names stay in the browser that's using it: the player list, selection, ratings and sides are saved in that browser's local storage, so a reload keeps them, and nothing is sent anywhere. The starting list is part of the page, so anyone who opens it can see those names. The only outside requests are for fonts from Google Fonts.</p>
+  </details></div>
   <span class="footr"><button class="themeBtn" id="themeBtn" aria-label="Switch to light mode"></button><span class="ver" title="Version">v1.7</span></span>
   </footer>
 </div>
@@ -627,6 +645,16 @@ $('cancel').onclick = () => go('teams');
 const EYE_ON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10Z"/><circle cx="10" cy="10" r="2.5"/></svg>';
 const EYE_OFF = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10Z"/><path d="M3 17 17 3"/></svg>';
 function eyeBtn(){ const e = $('eye'); $('eyeIco').innerHTML = SHOWR ? EYE_ON : EYE_OFF; e.setAttribute('aria-pressed', SHOWR); e.setAttribute('aria-label', SHOWR ? 'Hide ratings' : 'Show ratings'); e.title = e.getAttribute('aria-label'); e.classList.toggle('fresh', !EYEUSED); }
+/* Quick guide: opens by itself on a first visit, then only from the footer link */
+const GKEY = 'team-picker.guide';
+function showGuide(on){
+  const g = $('guide'); g.hidden = !on;
+  if (on) { if (DUR) g.animate([{opacity:0, transform:'translateY(-6px)'}, {opacity:1, transform:'none'}], {duration:280, easing:'ease-out'}); window.scrollTo(0, 0); }
+  else { try { localStorage.setItem(GKEY, 'seen'); } catch (e) {} }
+}
+$('guideClose').onclick = () => showGuide(false);
+$('guideBtn').onclick = () => showGuide($('guide').hidden);
+try { if (localStorage.getItem(GKEY) !== 'seen') showGuide(true); } catch (e) {}
 /* Light / dark switch in the footer, remembered in this browser */
 function themeLabel(){ const dark = !document.documentElement.classList.contains('light'); $('themeBtn').textContent = dark ? 'Light mode' : 'Dark mode'; $('themeBtn').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); }
 $('themeBtn').onclick = () => {
