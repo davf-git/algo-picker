@@ -20,6 +20,8 @@ A welcome screen shows on a first visit (tap the title to see it again). The **F
 
 The app opens in a dark "terminal" look; **Light mode** at the foot of the page switches to the light look (remembered per browser). Both looks live in `theme.css`, loaded after the base styles; light mode is the `html.light` block at its end.
 
+Once any player is rated, the Teams screen shows a balance slide saying which side looks stronger on your own ratings (high +2, above +1, average 0, below −1, low −2). It hides with the ratings and is never shared.
+
 Rate mode also has **Clear ratings** (tap twice to confirm), which wipes all ratings in that browser. In Rate mode, the Levels 3 / 5 buttons (or tapping the key) switch between 3 levels (high, average, low) and 5 (adding above and below average). Going back to 3, anyone above average becomes high and anyone below becomes low.
 
 ## How it works
