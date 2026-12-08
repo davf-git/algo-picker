@@ -632,9 +632,13 @@ function show(name){
   if (name === 'players') enterPlayers();
   if (name === 'teams') {
     sel = null; render();
-    /* Coming from the player list: rows settle in one after another */
-    if (DUR && from === 0) document.querySelectorAll('#board .row').forEach((r, i) =>
-      r.animate([{opacity:0, transform:'translateY(6px)'}, {opacity:1, transform:'none'}], {duration:300, delay:80 + (i % 9) * 28, easing:'ease-out', fill:'backwards'}));
+    /* Arriving on Teams: names roll down each side like a flip board, both sides together */
+    if (DUR && from !== to) ['l-a', 'l-b', 'l-bench'].forEach(id => $(id).querySelectorAll('.row').forEach((r, i) =>
+      r.animate([
+        {opacity:0, transform:'perspective(500px) translateY(-14px) rotateX(-75deg)'},
+        {opacity:1, transform:'perspective(500px) translateY(2px) rotateX(8deg)', offset:.7},
+        {opacity:1, transform:'none'}
+      ], {duration:420, delay:90 + i * 45, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'})));
   }
   if (name === 'share') { fillMe(); shuffleBody(); fillSheet(); }
   $('acts').classList.toggle('off', name !== 'teams');
