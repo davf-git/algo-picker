@@ -90,6 +90,9 @@ h1{margin-bottom:10px}
 @keyframes pop{0%{transform:scale(.8);opacity:.4}60%{transform:scale(1.06);opacity:1}100%{transform:none}}
 @keyframes bye{to{transform:scale(.7);opacity:0}}
 .chip:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+/* Edit list sits on the right, just before Rate */
+.quick #editList{order:8;margin-left:auto}
+.quick:has(#editList:not([hidden])) .rate{margin-left:0}
 .qlab{align-self:center;font-size:12px;line-height:1.25;color:var(--ink-2);margin-right:2px;max-width:92px}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px;padding-bottom:10px;border-bottom:var(--hair) solid var(--line)}
 .chips{margin-bottom:14px}
