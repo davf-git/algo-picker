@@ -308,7 +308,7 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.docume
   <div class="nudge" id="nudge" hidden role="status"><span id="nudgeTxt"></span><button class="btn btn-primary" id="nudgeGo">Make teams</button></div>
 
   <section class="card setup screen" id="setup" data-scr="players">
-    <div class="shd"><h2 class="shd-t">Who's IN?</h2> <span id="cnt"></span></div>
+    <div class="shd"><h2 class="shd-t" id="shdT">Who's IN?</h2> <span id="cnt"></span></div>
     <div class="quick">
       <span class="qlab" id="qlab">Click who is playing</span>
       <button class="mini" id="selNone">Clear</button>
@@ -466,7 +466,7 @@ function chipsHtml(popNames = []){
 let lastK = null;
 function countLine(){
   const k = [...PICK].length;
-  $('cnt').innerHTML = editingList ? 'Tap a name to remove it' : rating ? 'Tap names to rate' : (k ? '<b class="big" id="bigN">' + k + '</b>selected<span class="vs">' + Math.ceil(k / 2) + ' v ' + Math.floor(k / 2) + '</span>' : 'None selected');
+  $('cnt').innerHTML = editingList ? 'Tap a name to remove it' : rating ? '' : (k ? '<b class="big" id="bigN">' + k + '</b>selected<span class="vs">' + Math.ceil(k / 2) + ' v ' + Math.floor(k / 2) + '</span>' : 'None selected');
   if (DUR && k !== lastK && $('bigN') && lastK !== null) $('bigN').animate([{transform:'scale(1.25)'}, {transform:'none'}], {duration:260, easing:'ease-out'});
   lastK = k;
   $('make').disabled = editingList || rating || k < 2;
@@ -478,6 +478,8 @@ function countLine(){
   $('rateBtn').classList.toggle('done', rating);
   $('resetList').hidden = $('deleteAll').hidden = !editingList;
   $('clearRates').hidden = $('lvls').hidden = !rating;
+  const ht = rating ? 'How do they rate?' : "Who's IN?";
+  if ($('shdT').textContent !== ht) { $('shdT').textContent = ht; if (DUR) $('shdT').animate([{opacity:0, transform:'translateY(-4px)'}, {opacity:1, transform:'none'}], {duration:220, easing:'ease-out'}); }
   $('lvls').querySelectorAll('button').forEach(b => { const on = (+b.dataset.l === 5) === FIVE; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   disarmRates();
   disarm();
