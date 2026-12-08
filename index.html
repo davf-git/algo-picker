@@ -880,28 +880,37 @@ $('undo').onclick = () => {
   const before = snapRects(); S = hist.pop(); sel = null; render(); animate(before, []);
 };
 /* Shuffle: new random sides from everyone not on the subs bench, sizes kept as even as possible */
-/* Juggle: new random sides. Each name is tossed up in an arc and caught in its new place. */
-function juggleAnimate(before){
+/* Juggle: new random sides. Each name tab flips over and over like a departures board:
+   it turns edge-on, shows another name on the way back, speeding up then slowing to rest on its new player. */
+function juggleAnimate(){
   if (!DUR) return;
+  const pool = S.a.concat(S.b, S.bench);
   const rows = [...document.querySelectorAll('#board .row[data-n]')];
-  rows.forEach((el, i) => {
-    const a = before[el.dataset.n]; if (!a) return;
-    const b = el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
-    const lift = 70 + Math.min(120, Math.abs(dx) * .35 + Math.abs(dy) * .2), spin = (i % 2 ? 1 : -1) * (6 + (i % 3) * 3);
-    el.style.zIndex = 5;
-    el.animate([
-      {transform:'translate(' + dx + 'px,' + dy + 'px)'},
-      {transform:'translate(' + dx * .5 + 'px,' + (dy * .5 - lift) + 'px) rotate(' + spin + 'deg) scale(1.06)', offset:.45},
-      {transform:'translate(0,6px) rotate(0) scale(.98)', offset:.85},
-      {transform:'none'}
-    ], {duration:700, delay:i * 40, easing:'cubic-bezier(.3,.6,.3,1)', fill:'backwards'}).onfinish = () => el.style.zIndex = '';
+  rows.forEach(el => {
+    const u = el.querySelector('u'), dot = el.querySelector('.dot'), pl = el.querySelector('.pl');
+    const real = u.textContent, realDot = dot ? dot.className : '';
+    const k = [...el.parentNode.children].indexOf(el), side = el.closest('.list').id === 'l-b' ? 1 : 0;
+    /* Each flip is two quarter turns; flips get quicker, then slow down at the end */
+    const steps = [130, 95, 75, 65, 65, 75, 95, 130, 170];
+    const flips = steps.slice(0, 6 + Math.floor(Math.random() * 4));
+    let chain = new Promise(r => setTimeout(r, k * 60 + side * 30));
+    flips.forEach((d, j) => {
+      const last = j === flips.length - 1;
+      chain = chain
+        .then(() => pl.animate([{transform:'perspective(400px) rotateX(0)'}, {transform:'perspective(400px) rotateX(90deg)'}], {duration:d, easing:'ease-in'}).finished)
+        .then(() => {
+          const n = last ? real : pool[Math.floor(Math.random() * pool.length)];
+          u.textContent = n; if (dot) dot.className = last ? realDot : 'dot ' + CLS(rt(n));
+          return pl.animate([{transform:'perspective(400px) rotateX(-90deg)'}, {transform:'perspective(400px) rotateX(0)'}], {duration:d, easing:last ? 'cubic-bezier(.2,1.6,.4,1)' : 'ease-out'}).finished;
+        });
+    });
+    chain.catch(() => {}).finally(() => { u.textContent = real; if (dot) dot.className = realDot; });
   });
 }
 $('shuffle').onclick = () => {
-  const before = snapRects();
   hist.push(clone(S)); if (hist.length > 50) hist.shift();
   const sh = shuffled(S.a.concat(S.b)); S.a = []; S.b = []; sh.forEach((n, i) => S[i % 2 ? 'b' : 'a'].push(n));
-  sel = null; render(); juggleAnimate(before);
+  sel = null; render(); juggleAnimate();
   if (DUR) $('shuffle').animate([{transform:'rotate(0)'}, {transform:'rotate(-8deg)'}, {transform:'rotate(8deg)'}, {transform:'none'}], {duration:400});
   toast('Juggled: new random sides');
 };
