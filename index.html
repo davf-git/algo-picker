@@ -93,6 +93,14 @@ h1{margin-bottom:10px}
 /* Edit list sits on the right, just before Rate */
 .quick #editList{order:8;margin-left:auto}
 .quick:has(#editList:not([hidden])) .rate{margin-left:0}
+.lvls{display:inline-flex;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;align-self:center}
+.lvls button{font:inherit;font-size:12px;min-height:36px;padding:0 10px;border:0;background:var(--surface,#fff);color:var(--ink-2);cursor:pointer}
+.lvls button,.lvl-t{border-left:1px solid var(--line)}
+.lvl-t{border-left:0;display:flex;align-items:center;padding:0 8px;font-size:12px;color:var(--ink-3)}
+.lvls button{min-width:34px}
+.lvls button.on{background:var(--c1);color:#fff;font-weight:600}
+html:not(.light) .lvls button.on{color:#03120A}
+.lvls button:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
 .qlab{align-self:center;font-size:12px;line-height:1.25;color:var(--ink-2);margin-right:2px;max-width:92px}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px;padding-bottom:10px;border-bottom:var(--hair) solid var(--line)}
 .chips{margin-bottom:14px}
@@ -283,7 +291,7 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.docume
     <div class="guide-top"><h2 id="guideH">FAQ</h2><button class="mini" id="guideClose">Got it</button></div>
     <div class="gtabs" role="tablist"><button role="tab" class="gtab on" data-p="gp1" aria-selected="true">Quick guide</button><button role="tab" class="gtab" data-p="gp2" aria-selected="false">How it works</button></div>
     <div class="gpane" id="gp1" role="tabpanel">
-    <p><b>1 Players.</b> Tap names to mark who's IN. To start with your own squad: Edit list → Delete all (tap twice), then add a list of names in the box, separated by commas. Rating is optional: tap a name to cycle it through green (high), white (average) and amber (low), <em>for your eyes only</em>. Tap the colour key while rating to switch to 5 levels, which adds above and below average; switching back to 3 turns those into high and low. Clear ratings wipes them all.</p>
+    <p><b>1 Players.</b> Tap names to mark who's IN. To start with your own squad: Edit list → Delete all (tap twice), then add a list of names in the box, separated by commas. Rating is optional: tap a name to cycle it through green (high), white (average) and amber (low), <em>for your eyes only</em>. While rating, tap Levels 5 to switch to 5 levels, which adds above and below average; switching back to 3 turns those into high and low. Clear ratings wipes them all.</p>
     <p><b>2 Teams.</b> Make teams splits everyone at random. Drag a player by the dots to move them, or tap two players to swap. Shuffle gives new random sides. There's even a 'subs bench' if that is required. Tap a team name to rename it. Ratings hides or shows the dots.</p>
     <p><b>3 Share.</b> Choose who picked the teams, then Copy and paste into your WhatsApp group. Names are shuffled, so the order gives nothing away.</p>
     <p class="guide-foot">Your list, ratings and teams stay on this device only.</p>
@@ -308,6 +316,7 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.docume
       <button class="mini" id="editList">Edit list</button>
       <button class="mini" id="resetList" hidden>Revert to test names</button>
       <button class="mini danger" id="deleteAll" hidden>Delete all</button>
+      <span class="lvls" id="lvls" hidden role="group" aria-label="Rating levels"><span class="lvl-t">Levels</span><button data-l="3" aria-label="3 levels">3</button><button data-l="5" aria-label="5 levels">5</button></span>
       <button class="mini danger" id="clearRates" hidden>Clear ratings</button>
     </div>
     <div class="legend" id="legend" hidden></div>
@@ -468,7 +477,8 @@ function countLine(){
   $('rateBtn').classList.toggle('fresh', !RATEUSED && !rating);
   $('rateBtn').classList.toggle('done', rating);
   $('resetList').hidden = $('deleteAll').hidden = !editingList;
-  $('clearRates').hidden = !rating;
+  $('clearRates').hidden = $('lvls').hidden = !rating;
+  $('lvls').querySelectorAll('button').forEach(b => { const on = (+b.dataset.l === 5) === FIVE; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   disarmRates();
   disarm();
   $('editList').textContent = editingList ? 'Done' : 'Edit list';
@@ -499,15 +509,18 @@ $('chips').addEventListener('click', e => {
 });
 $('selNone').onclick = () => { PICK.clear(); chipsHtml(); save(); };
 $('editList').onclick = () => { if (!EDITUSED) { EDITUSED = true; save(); } editingList = !editingList; rating = false; chipsHtml(); };
-/* Hidden: tap the key to switch between 3 and 5 levels.
+/* Switch between 3 and 5 levels: the 3/5 buttons in Rate mode, or tap the key.
    Going back to 3, anyone rated above average counts as high and anyone below average as low. */
-$('legend').addEventListener('click', () => {
-  FIVE = !FIVE;
+function setLevels(five){
+  if (five === FIVE) return;
+  FIVE = five;
   if (!FIVE) for (const k in RATE) RATE[k] = Math.sign(RATE[k]) * 2;
   save(); chipsHtml(); render();
   if (DUR) $('legend').animate([{transform:'scale(.97)'}, {transform:'none'}], {duration:200});
   toast(FIVE ? '5-level ratings' : '3-level ratings');
-});
+}
+$('legend').addEventListener('click', () => setLevels(!FIVE));
+$('lvls').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLevels(b.dataset.l === '5'); });
 $('rateBtn').onclick = () => { rating = !rating; editingList = false; if (!RATEUSED) { RATEUSED = true; save(); } chipsHtml(); if (!rating) render(); };
 /* Revert: test names and selection back, current sides cleared */
 $('resetList').onclick = () => {
