@@ -230,7 +230,10 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .footl{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px}
 .guideLink{font:inherit;font-size:13px;color:var(--link);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .guideLink:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-.guide{background:var(--bg);border:1px solid var(--line-hi,var(--line));border-radius:var(--r-lg);padding:12px 14px 4px;margin:0 0 14px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.gscrim{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,6,.62);backdrop-filter:blur(2px)}
+html.light .gscrim{background:rgba(16,35,26,.35)}
+body.modal{overflow:hidden}
+.guide{width:100%;max-width:460px;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.45);background:var(--bg);border:1px solid var(--line-hi,var(--line));border-radius:var(--r-lg);padding:12px 14px 4px;margin:0;font-size:13px;line-height:1.5;color:var(--ink-2)}
 .guide-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .guide h2{margin:0;font-size:16px;font-weight:700;color:var(--ink)}
 .guide p{margin:0 0 10px}
@@ -263,13 +266,15 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.docume
 <body>
 <div class="wrap">
   <h1>Dav's Team Picker</h1>
-  <section class="guide" id="guide" hidden aria-labelledby="guideH">
+  <div class="gscrim" id="gscrim" hidden>
+  <section class="guide" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideH">
     <div class="guide-top"><h2 id="guideH">Quick guide</h2><button class="mini" id="guideClose">Got it</button></div>
     <p><b>1 Players.</b> Tap names to mark who's IN. To start with your own squad: Edit list → Delete all (tap twice), then add a list of names in the box, separated by commas. Rating is optional: tap a name to cycle it through green (high), white (average) and amber (low), <em>for your eyes only</em>. Tap the colour key while rating to switch to 5 levels, which adds above and below average; switching back to 3 turns those into high and low. Clear ratings wipes them all.</p>
     <p><b>2 Teams.</b> Make teams splits everyone at random. Drag a player by the dots to move them, or tap two players to swap. Shuffle gives new random sides. There's even a 'subs bench' if that is required. Tap a team name to rename it. Ratings hides or shows the dots.</p>
     <p><b>3 Share.</b> Choose who picked the teams, then Copy and paste into your WhatsApp group. Names are shuffled, so the order gives nothing away.</p>
     <p class="guide-foot">Your list, ratings and teams stay on this device only.</p>
   </section>
+  </div>
   <ol class="steps" id="steps" aria-label="Steps">
     <li data-s="1"><button><span class="n">1</span><span><b>Players</b><small>Add, rate, select</small></span></button></li>
     <li data-s="2"><button><span class="n">2</span><span><b>Teams</b><small>Drag or swap</small></span></button></li>
@@ -648,12 +653,16 @@ function eyeBtn(){ const e = $('eye'); $('eyeIco').innerHTML = SHOWR ? EYE_ON : 
 /* Quick guide: opens by itself on a first visit, then only from the footer link */
 const GKEY = 'team-picker.guide';
 function showGuide(on){
-  const g = $('guide'); g.hidden = !on;
-  if (on) { if (DUR) g.animate([{opacity:0, transform:'translateY(-6px)'}, {opacity:1, transform:'none'}], {duration:280, easing:'ease-out'}); window.scrollTo(0, 0); }
-  else { try { localStorage.setItem(GKEY, 'seen'); } catch (e) {} }
+  const sc = $('gscrim'); sc.hidden = !on; document.body.classList.toggle('modal', on);
+  if (on) {
+    if (DUR) { sc.animate([{opacity:0}, {opacity:1}], {duration:200}); $('guide').animate([{opacity:0, transform:'translateY(10px) scale(.98)'}, {opacity:1, transform:'none'}], {duration:280, easing:'cubic-bezier(.2,.8,.2,1)'}); }
+    $('guide').scrollTop = 0; setTimeout(() => $('guideClose').focus(), 50);
+  } else { try { localStorage.setItem(GKEY, 'seen'); } catch (e) {} }
 }
 $('guideClose').onclick = () => showGuide(false);
-$('guideBtn').onclick = () => showGuide($('guide').hidden);
+$('gscrim').addEventListener('click', e => { if (e.target === $('gscrim')) showGuide(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gscrim').hidden) showGuide(false); });
+$('guideBtn').onclick = () => showGuide(true);
 try { if (localStorage.getItem(GKEY) !== 'seen') showGuide(true); } catch (e) {}
 /* Light / dark switch in the footer, remembered in this browser */
 function themeLabel(){ const dark = !document.documentElement.classList.contains('light'); $('themeBtn').textContent = dark ? 'Light mode' : 'Dark mode'; $('themeBtn').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); }
