@@ -162,6 +162,20 @@ textarea:focus{outline:2px solid var(--link);outline-offset:1px;background:var(-
 .status b{font-size:22px;line-height:1.1;letter-spacing:-.01em;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;transition:color .3s}
 .status.uneven b{color:var(--res)}
 
+.tilt{margin:2px 4px 14px}
+.tilt-trk{position:relative;display:flex;gap:2px;margin:8px 0 7px}
+.tilt-trk i{flex:1;height:6px;border-radius:2px}
+.tilt-trk i:nth-child(1),.tilt-trk i:nth-child(9){background:#C94A3D}
+.tilt-trk i:nth-child(2),.tilt-trk i:nth-child(8){background:#D9773A}
+.tilt-trk i:nth-child(3),.tilt-trk i:nth-child(7){background:#D9A441}
+.tilt-trk i:nth-child(4),.tilt-trk i:nth-child(6){background:#7DAE5C}
+.tilt-trk i:nth-child(5){background:#3F9A5F}
+.tilt-k{position:absolute;top:-6px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--bg);border:3px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.35);transition:left .5s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.tilt-ends{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;color:var(--ink-3)}
+.tilt-mid{flex:1;text-align:center;display:flex;flex-direction:column;gap:1px}
+.tilt-mid b{font-size:13px;font-weight:600;color:var(--ink)}
+.tilt-mid small{font-size:11px;color:var(--ink-3)}
+.noratings .tilt{display:none}
 .tip{margin:-2px 2px 10px;font-size:13px;color:var(--ink-2)}
 .teams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .team{background:var(--bg);border:var(--hair) solid var(--line);border-radius:var(--r-lg);padding:8px}
@@ -389,6 +403,10 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.docume
       <div class="status" id="status" aria-live="polite"><b id="vs"></b><span id="vsNote"></span></div>
       <div class="btns"><button class="mini juggle" id="shuffle" aria-label="Juggle: new random sides"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="13" r="2.2"/><circle cx="10" cy="5" r="2.2"/><circle cx="15" cy="13" r="2.2"/><path d="M6.5 10.5Q8 7 8.6 6.6M11.4 6.6Q12 7 13.5 10.5" stroke-dasharray="1.5 2"/></svg>Juggle</button><button class="mini rpill" id="eye" aria-pressed="true" aria-label="Hide ratings"><span id="eyeIco"></span>Ratings</button></div>
     </section>
+    <div class="tilt" id="tilt" hidden aria-live="polite">
+      <div class="tilt-trk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="tilt-k" id="tiltK"></span></div>
+      <div class="tilt-ends"><span id="tiltL"></span><span class="tilt-mid"><b id="tiltV"></b><small>on your ratings</small></span><span id="tiltR"></span></div>
+    </div>
     <p class="tip">Drag the dots to reorder, or tap two to swap.</p>
     <div class="teams" id="teams">
       <section class="team" data-t="a"><div class="thd"><input class="tname" id="name-a" maxlength="24" aria-label="First side name"><button class="ren" data-for="name-a" aria-label="Rename this side"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 4l3 3"/></svg></button><span id="hd-a"></span></div><div class="tally" id="ty-a"></div><div class="list" id="l-a"></div></section>
@@ -762,6 +780,19 @@ $('cancel').onclick = () => go('teams');
 /* Show or hide ratings, for when someone is looking over your shoulder */
 const EYE_ON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10Z"/><circle cx="10" cy="10" r="2.5"/></svg>';
 const EYE_OFF = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10Z"/><path d="M3 17 17 3"/></svg>';
+/* Tilt: on your own ratings, which side looks stronger. Scores high +2, above +1, average 0, below -1, low -2. */
+function tiltBar(D){
+  const t = $('tilt'); if (!t) return;
+  const rated = D.a.concat(D.b).some(n => rt(n));
+  t.hidden = !rated; if (!rated) return;
+  const sum = side => D[side].reduce((n, p) => n + rt(p), 0);
+  const d = sum('b') - sum('a'), a = Math.abs(d), RANGE = 10;
+  $('tiltK').style.left = (50 + Math.max(-1, Math.min(1, d / RANGE)) * 50) + '%';
+  const strong = d > 0 ? label('b') : label('a');
+  $('tiltV').textContent = a <= 1 ? 'Even' : strong + (a <= 4 ? ' a bit stronger' : ' clearly stronger');
+  $('tiltL').textContent = label('a'); $('tiltR').textContent = label('b');
+  $('tiltK').style.borderColor = a <= 1 ? '#3F9A5F' : a <= 4 ? '#D9A441' : '#C94A3D';
+}
 function eyeBtn(){ const e = $('eye'); $('eyeIco').innerHTML = SHOWR ? EYE_ON : EYE_OFF; e.setAttribute('aria-pressed', SHOWR); e.setAttribute('aria-label', SHOWR ? 'Hide ratings' : 'Show ratings'); e.title = e.getAttribute('aria-label'); e.classList.toggle('fresh', !EYEUSED); }
 /* Quick guide: opens by itself on a first visit, then only from the footer link */
 const GKEY = 'team-picker.guide';
@@ -862,6 +893,7 @@ function render(){
   });
   document.body.classList.toggle('noratings', !SHOWR);
   eyeBtn();
+  tiltBar(D);
   $('hd-bench').textContent = D.bench.length ? D.bench.length + ' · drag back to a side' : '';
   const diff = Math.abs(D.a.length - D.b.length);
   $('vs').textContent = D.a.length + ' v ' + D.b.length;
