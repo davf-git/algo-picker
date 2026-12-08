@@ -244,10 +244,10 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 @media(prefers-reduced-motion:reduce){.toast,.acts{transition:none}.row.land .pl,.reveal{animation:none}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="theme-dark.css" id="darkCss">
+<link rel="stylesheet" href="theme.css">
 <script>
 /* Light or dark: dark unless this browser chose light. Runs before the page draws, so there's no flash. */
-try { if (localStorage.getItem('team-picker.theme') === 'light') document.getElementById('darkCss').disabled = true; } catch (e) {}
+try { if (localStorage.getItem('team-picker.theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}
 </script>
 </head>
 <body>
@@ -628,10 +628,10 @@ const EYE_ON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strok
 const EYE_OFF = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10Z"/><path d="M3 17 17 3"/></svg>';
 function eyeBtn(){ const e = $('eye'); $('eyeIco').innerHTML = SHOWR ? EYE_ON : EYE_OFF; e.setAttribute('aria-pressed', SHOWR); e.setAttribute('aria-label', SHOWR ? 'Hide ratings' : 'Show ratings'); e.title = e.getAttribute('aria-label'); e.classList.toggle('fresh', !EYEUSED); }
 /* Light / dark switch in the footer, remembered in this browser */
-function themeLabel(){ const dark = !$('darkCss').disabled; $('themeBtn').textContent = dark ? 'Light mode' : 'Dark mode'; $('themeBtn').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); }
+function themeLabel(){ const dark = !document.documentElement.classList.contains('light'); $('themeBtn').textContent = dark ? 'Light mode' : 'Dark mode'; $('themeBtn').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); }
 $('themeBtn').onclick = () => {
-  const c = $('darkCss'); c.disabled = !c.disabled;
-  try { localStorage.setItem('team-picker.theme', c.disabled ? 'light' : 'dark'); } catch (e) {}
+  const light = document.documentElement.classList.toggle('light');
+  try { localStorage.setItem('team-picker.theme', light ? 'light' : 'dark'); } catch (e) {}
   themeLabel();
 };
 themeLabel();

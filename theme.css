@@ -1,7 +1,7 @@
 /* ==========================================================================
-   theme-dark.css: "terminal" look for Dav's Team Picker.
-   Loaded after the page's own styles, so it only overrides how things look.
-   Delete the <link> to this file in index.html to go back to the light look.
+   theme.css: the "terminal" look for Dav's Team Picker, dark by default.
+   Loaded after the page's own styles, so it only changes how things look.
+   The light version of the same look is the html.light block at the end.
    ========================================================================== */
 
 :root{
@@ -165,3 +165,60 @@ body[data-scr=teams]{--edge:rgba(199,146,234,.55)}
 body[data-scr=share]{--edge:rgba(61,255,143,.55)}
 .folder{border-color:var(--edge,var(--line));transition:background-color .45s ease,border-color .45s ease}
 .steps .on button{border-color:var(--edge,var(--line-hi));border-top-color:var(--c)}
+
+
+/* ==========================================================================
+   Light mode: same type, lines and shapes, on a pale ground.
+   Turned on by the footer switch, which adds class "light" to <html>.
+   ========================================================================== */
+html.light{
+  color-scheme:light;
+  --bg:#FFFFFF;--page:#F3F5F1;
+  --ink:#10231A;--ink-2:#4A6356;--ink-3:#7D9387;--ink-4:#B8C7BE;
+  --line:rgba(16,130,72,.22);--line-hi:rgba(16,130,72,.5);
+  --surface:#FAFBF9;--surface-3:#F5F8F5;
+  --brand:#DDF3E5;--brand-tint:rgba(16,160,82,.08);
+  --link:#0B6F86;--on-fill:#0B2A1A;--on-brand-soft:rgba(11,42,26,.6);
+  --res:#D98A00;--ok:#12A150;--glow:#0C9B4E;
+  --c1:#0A8BA3;--c2:#7A4DB5;--c3:#0C9B4E;
+  --shadow-fly:0 0 0 1px var(--glow),0 10px 26px rgba(16,40,28,.18);
+}
+html.light body{background-image:linear-gradient(rgba(16,130,72,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(16,130,72,.06) 1px,transparent 1px)}
+html.light body[data-scr=players]{--tint:rgba(10,139,163,.06);--edge:rgba(10,139,163,.5)}
+html.light body[data-scr=teams]{--tint:rgba(122,77,181,.06);--edge:rgba(122,77,181,.5)}
+html.light body[data-scr=share]{--tint:rgba(12,155,78,.06);--edge:rgba(12,155,78,.5)}
+html.light h1{text-shadow:none}
+html.light .steps li:not(.on) button:hover{background:#EEF2EE}
+html.light .steps .on button{background:linear-gradient(var(--tint),var(--tint)),var(--page);box-shadow:none}
+html.light .steps .n{text-shadow:none}
+html.light .shd .big{text-shadow:none}
+html.light .chip[aria-pressed=true],html.light .row.sel .pl{box-shadow:0 0 0 1px var(--glow)}
+html.light .btn-primary,html.light .quick .done,html.light .quick .rate.done,html.light .nudge .btn{color:#fff}
+html.light .btn-wa{box-shadow:none}
+html.light .btn-wa:hover{background:rgba(12,155,78,.08)}
+html.light .quick .rate,html.light .mini.rpill,html.light .mini.danger{color:#C93E33;border-color:rgba(201,62,51,.45)}
+html.light .quick .rate:not(.done):hover,html.light .mini.rpill:hover{border-color:#C93E33}
+html.light .mini.danger.arm{background:#C93E33;border-color:#C93E33;color:#fff}
+html.light .quick .rate.fresh,html.light .rpill.fresh{animation-name:ratePulseL}
+@keyframes ratePulseL{0%,100%{box-shadow:0 0 0 0 rgba(201,62,51,.4)}55%{box-shadow:0 0 0 7px rgba(201,62,51,0)}}
+html.light .rh{box-shadow:0 0 0 1.5px var(--ok)}
+html.light .rl{box-shadow:0 0 0 1.5px var(--res)}
+html.light .ra{box-shadow:inset 0 0 0 1.5px var(--ink-3)}
+html.light .rh1{background:rgba(18,161,80,.4)}
+html.light .rl1{background:rgba(217,138,0,.35)}
+html.light .chip[aria-pressed=true] .ra{box-shadow:inset 0 0 0 1.5px rgba(11,42,26,.45)}
+html.light .addbox{background:rgba(255,255,255,.65)}
+html.light textarea,html.light .addbox textarea,html.light .picker select,html.light textarea:focus{background:#fff}
+html.light .tname{border-bottom-color:rgba(12,155,78,.4)}
+html.light .ren:hover{background:rgba(12,155,78,.08)}
+html.light .teams.picking .row:not(.sel) .pl,html.light .bench.picking .row:not(.sel) .pl,html.light .row.ghost .pl{background:rgba(12,155,78,.06)}
+html.light .row.land .pl{animation-name:landL}
+@keyframes landL{0%{background:var(--brand);border-color:var(--glow)}25%{background:rgba(12,155,78,.12)}100%{background:var(--surface-3)}}
+html.light .fly .pl{background:#fff}
+html.light .sheet pre{background:#FBFDFB;color:#0B3A22;box-shadow:none}
+html.light .picker{background:rgba(10,139,163,.06);border-color:rgba(10,139,163,.4)}
+html.light .picker.need{background:rgba(217,138,0,.07)}
+html.light .nudge{background:#fff;box-shadow:0 4px 14px -6px var(--c2)}
+html.light .acts{background:rgba(243,245,241,.92)}
+html.light .toast{background:#10231A;color:#9CF5C4;border-color:#10231A}
+html.light .legend span.hit{background:rgba(12,155,78,.1);box-shadow:0 0 0 1px var(--line-hi)}
