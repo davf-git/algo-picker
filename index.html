@@ -298,7 +298,6 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.docume
   <section class="card setup screen" id="setup" data-scr="players">
     <div class="shd"><h2 class="shd-t">Who's IN?</h2> <span id="cnt"></span></div>
     <div class="quick">
-      <button class="mini" id="selAll">Select all</button>
       <button class="mini" id="selNone">Clear</button>
       <button class="mini rate" id="rateBtn">Rate</button>
       <button class="mini" id="editList">Edit list</button>
@@ -373,6 +372,7 @@ const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { 
 
 let ROSTER = DEFAULT.slice(), PICK = new Set(DEFAULT_PICK), editingList = false;
 /* Personal ratings: 1 high (green), 0 average or unrated (white), -1 low (amber). This browser only, never shared. */
+let EDITUSED = false;
 let RATE = {}, SHOWR = true, rating = false, ME = '', RATEUSED = false, EYEUSED = false;
 /* Ratings are stored on a 5-step scale: 2 high, 1 above average, 0 average or unrated, -1 below average, -2 low.
    3-level mode uses only 2, 0 and -2. Hidden switch: tap the key in Rate mode. */
@@ -402,7 +402,7 @@ const where = n => whereIn(S, n);
 const label = t => t === 'bench' ? 'the subs bench' : (NM[t] || (t === 'a' ? 'Side 1' : 'Side 2'));
 
 /* Saved in this browser only, so a page reload keeps your sides. Fails quietly where storage is blocked. */
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({S, NM, ROSTER, PICK:[...PICK], RATE, SHOWR, RATEUSED, EYEUSED, FIVE})); } catch (e) {} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({S, NM, ROSTER, PICK:[...PICK], RATE, SHOWR, RATEUSED, EYEUSED, FIVE, EDITUSED})); } catch (e) {} }
 function load(){
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -425,6 +425,7 @@ function load(){
     if (d && typeof d.SHOWR === 'boolean') SHOWR = d.SHOWR;
     if (d && d.RATEUSED === true) RATEUSED = true;
     if (d && d.EYEUSED === true) EYEUSED = true;
+    if (d && d.EDITUSED === true) EDITUSED = true;
   } catch (e) {}
 }
 
@@ -455,7 +456,7 @@ function countLine(){
   if (DUR && k !== lastK && $('bigN') && lastK !== null) $('bigN').animate([{transform:'scale(1.25)'}, {transform:'none'}], {duration:260, easing:'ease-out'});
   lastK = k;
   $('make').disabled = editingList || rating || k < 2;
-  $('selAll').hidden = $('selNone').hidden = editingList || rating;
+  $('selNone').hidden = editingList || rating;
   $('rateBtn').hidden = editingList; $('editList').hidden = rating;
   $('legend').hidden = !rating; legendHtml();
   $('rateBtn').textContent = rating ? 'Done' : 'Rate';
@@ -466,6 +467,7 @@ function countLine(){
   disarmRates();
   disarm();
   $('editList').textContent = editingList ? 'Done' : 'Edit list';
+  $('editList').classList.toggle('fresh', !EDITUSED && !editingList);
   $('editList').classList.toggle('done', editingList);
 }
 $('chips').addEventListener('click', e => {
@@ -490,9 +492,8 @@ $('chips').addEventListener('click', e => {
   if (DUR) c.animate([{transform:'scale(.92)'}, {transform:'none'}], {duration:220, easing:'ease-out'});
   countLine(); save();
 });
-$('selAll').onclick = () => { ROSTER.forEach(n => PICK.add(n)); chipsHtml(); save(); };
 $('selNone').onclick = () => { PICK.clear(); chipsHtml(); save(); };
-$('editList').onclick = () => { editingList = !editingList; rating = false; chipsHtml(); };
+$('editList').onclick = () => { if (!EDITUSED) { EDITUSED = true; save(); } editingList = !editingList; rating = false; chipsHtml(); };
 /* Hidden: tap the key to switch between 3 and 5 levels.
    Going back to 3, anyone rated above average counts as high and anyone below average as low. */
 $('legend').addEventListener('click', () => {
