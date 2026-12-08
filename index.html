@@ -101,6 +101,8 @@ h1{margin-bottom:10px}
 .lvls button.on{background:var(--c1);color:#fff;font-weight:600}
 html:not(.light) .lvls button.on{color:#03120A}
 .lvls button:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+#selNone.arm{background:var(--res);border-color:var(--res);color:#fff}
+html:not(.light) #selNone.arm{color:#120A00}
 .qlab{align-self:center;font-size:12px;line-height:1.25;color:var(--ink-2);margin-right:2px;max-width:92px}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px;padding-bottom:10px;border-bottom:var(--hair) solid var(--line)}
 .chips{margin-bottom:14px}
@@ -509,7 +511,20 @@ $('chips').addEventListener('click', e => {
   if (DUR) c.animate([{transform:'scale(.92)'}, {transform:'none'}], {duration:220, easing:'ease-out'});
   countLine(); save();
 });
-$('selNone').onclick = () => { PICK.clear(); chipsHtml(); save(); };
+/* Clear: a fresh start. Deselects everyone and, if there are teams, clears them too,
+   so the next Make teams is a new random split. With teams it needs a second tap. */
+let clrT;
+function disarmClear(){ clearTimeout(clrT); const c = $('selNone'); c.classList.remove('arm'); c.textContent = 'Clear'; }
+$('selNone').onclick = () => {
+  const c = $('selNone');
+  if (has() && !c.classList.contains('arm')) { c.classList.add('arm'); c.textContent = 'Sure?'; toast('Tap again to clear players and teams'); clearTimeout(clrT); clrT = setTimeout(disarmClear, 3000); return; }
+  disarmClear();
+  const hadTeams = has();
+  PICK.clear();
+  if (hadTeams) { S = {a:[], b:[], bench:[]}; hist = []; sel = null; render(); enterPlayers(); setStep(1); }
+  chipsHtml(); save();
+  toast(hadTeams ? 'Cleared. Pick who is IN, then Make teams' : 'Selection cleared');
+};
 $('editList').onclick = () => { if (!EDITUSED) { EDITUSED = true; save(); } editingList = !editingList; rating = false; chipsHtml(); };
 /* Switch between 3 and 5 levels: the 3/5 buttons in Rate mode, or tap the key.
    Going back to 3, anyone rated above average counts as high and anyone below average as low. */
