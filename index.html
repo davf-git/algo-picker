@@ -658,12 +658,13 @@ function enterPlayers(){
     all().forEach(n => { if (!ROSTER.some(x => low(x) === low(n))) ROSTER.push(n); });
     PICK = new Set(ROSTER.filter(x => all().some(n => low(n) === low(x))));
   }
-  $('cancel').hidden = !has();
+  $('cancel').hidden = true;  /* leaving Players now applies changes, so a separate Back button isn't needed */
   $('cancel').textContent = 'Back to teams';
   $('make').textContent = has() ? 'Update teams' : 'Make teams';
   chipsHtml();
 }
 function show(name){
+  if (curScr === 'players' && name !== 'players' && has()) { const r = applyPicks(); if (PICK_MSG[r]) toast(PICK_MSG[r]); }
   const from = SCR.indexOf(curScr), to = SCR.indexOf(name);
   document.querySelectorAll('.screen').forEach(el => el.hidden = el.dataset.scr !== name);
   if (name === 'players') enterPlayers();
@@ -699,6 +700,12 @@ $('steps').addEventListener('click', e => {
   const li = e.target.closest('li'); if (!li || li.querySelector('button').disabled) return;
   const k = +li.dataset.s;
   /* No teams yet: offer to make them rather than doing nothing */
+  /* Leaving Players by a tab: apply the ticks first (makes or updates teams) */
+  if (curScr === 'players' && k > 1) {
+    const r = applyPicks();
+    if (r === 'few') { nudge(); return; }
+    go(SCR[k - 1]); if (PICK_MSG[r]) toast(PICK_MSG[r]); return;
+  }
   if (k > 1 && !has()) { nudge(); return; }
   go(SCR[k - 1]);
 });
@@ -721,11 +728,17 @@ function hideNudge(){ clearTimeout(nudgeT); $('nudge').hidden = true; }
 $('nudgeGo').onclick = () => { hideNudge(); if (nudgeAct) nudgeAct(); };
 document.addEventListener('click', e => { if (!$('nudge').hidden && !e.target.closest('#nudge, #steps, #eye')) hideNudge(); });
 
-$('make').onclick = () => {
+/* Turn the ticked players into teams. Used by Make teams and whenever you leave the Players screen,
+   so the teams always match who is ticked. Returns 'few', 'same', 'fresh' or 'updated'. */
+function applyPicks(){
   if ($('names').value.trim()) addNames();
   const list = sorted().filter(n => PICK.has(n)).slice(0, MAX);
-  if (list.length < 2) return;
+  if (list.length < 2) return 'few';
   const fresh = !all().length;
+  if (!fresh) {
+    const cur = new Set(all().map(n => n.toLowerCase()));
+    if (cur.size === list.length && list.every(n => cur.has(n.toLowerCase()))) return 'same';
+  }
   hist.push(clone(S));
   if (fresh) { const sh = shuffled(list); S = {a:[], b:[], bench:[]}; sh.forEach((n, i) => S[i % 2 ? 'b' : 'a'].push(n)); }
   else {
@@ -735,8 +748,15 @@ $('make').onclick = () => {
     list.filter(n => !have.has(n.toLowerCase())).forEach(n => S[S.a.length <= S.b.length ? 'a' : 'b'].push(n));
   }
   sel = null; if (fresh) hist = [];
-  save(); go('teams');
-  toast(fresh ? 'Sides made at random. Drag or tap to tweak' : 'Players updated');
+  save();
+  return fresh ? 'fresh' : 'updated';
+}
+const PICK_MSG = {fresh:'Sides made at random. Drag or tap to tweak', updated:'Teams updated with your changes'};
+$('make').onclick = () => {
+  const r = applyPicks();
+  if (r === 'few') { toast('Select at least 2 players'); return; }
+  go('teams');
+  if (PICK_MSG[r]) toast(PICK_MSG[r]);
 };
 $('cancel').onclick = () => go('teams');
 /* Show or hide ratings, for when someone is looking over your shoulder */
