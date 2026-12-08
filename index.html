@@ -128,6 +128,11 @@ html:not(.light) #selNone.arm{color:#120A00}
 .noratings .tally,.noratings .pl .dot{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--ink-2);margin:-2px 0 10px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
+#status{flex-direction:column;align-items:flex-start;gap:1px}
+#status b{white-space:nowrap}
+#vsNote{font-size:12px}
+.mini.juggle{display:inline-flex;align-items:center;gap:6px;padding:0 12px 0 9px}
+.mini.juggle svg{width:18px;height:18px}
 .mini.rpill{display:inline-flex;align-items:center;gap:6px;padding:0 13px 0 10px;color:#B23C30;border-color:color-mix(in srgb,#B23C30 45%,var(--line))}
 .mini.rpill:hover{border-color:#B23C30}
 .rpill #eyeIco{display:flex}.rpill svg{display:block;width:18px;height:18px}
@@ -297,7 +302,7 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.docume
     <div class="gtabs" role="tablist"><button role="tab" class="gtab on" data-p="gp1" aria-selected="true">Quick guide</button><button role="tab" class="gtab" data-p="gp2" aria-selected="false">How it works</button><button role="tab" class="gtab" data-p="gp3" aria-selected="false">Share app</button></div>
     <div class="gpane" id="gp1" role="tabpanel">
     <p><b>1 Players.</b> Tap names to mark who's IN. To start with your own squad: Edit squad → Delete all (tap twice), then add a list of names in the box, separated by commas. Rating is optional: tap a name to cycle it through green (high), white (average) and amber (low), <em>for your eyes only</em>. While rating, tap Levels 5 to switch to 5 levels, which adds above and below average; switching back to 3 turns those into high and low. Clear ratings wipes them all.</p>
-    <p><b>2 Teams.</b> Make teams splits everyone at random. Drag a player by the dots to move them, or tap two players to swap. Shuffle gives new random sides. There's even a 'subs bench' if that is required. Tap a team name to rename it. Ratings hides or shows the dots.</p>
+    <p><b>2 Teams.</b> Make teams splits everyone at random. Drag a player by the dots to move them, or tap two players to swap. Juggle gives new random sides. There's even a 'subs bench' if that is required. Tap a team name to rename it. Ratings hides or shows the dots.</p>
     <p><b>3 Share.</b> Choose who picked the teams, then Copy and paste into your WhatsApp group. Names are shuffled, so the order gives nothing away.</p>
     <p class="guide-foot">Your list, ratings and teams stay on this device only.</p>
     </div>
@@ -349,7 +354,7 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.docume
   <div class="screen" id="board" data-scr="teams" hidden>
     <section class="card sumbar" id="sumbar">
       <div class="status" id="status" aria-live="polite"><b id="vs"></b><span id="vsNote"></span></div>
-      <div class="btns"><button class="mini rpill" id="eye" aria-pressed="true" aria-label="Hide ratings"><span id="eyeIco"></span>Ratings</button></div>
+      <div class="btns"><button class="mini juggle" id="shuffle" aria-label="Juggle: new random sides"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="13" r="2.2"/><circle cx="10" cy="5" r="2.2"/><circle cx="15" cy="13" r="2.2"/><path d="M6.5 10.5Q8 7 8.6 6.6M11.4 6.6Q12 7 13.5 10.5" stroke-dasharray="1.5 2"/></svg>Juggle</button><button class="mini rpill" id="eye" aria-pressed="true" aria-label="Hide ratings"><span id="eyeIco"></span>Ratings</button></div>
     </section>
     <p class="tip">Drag the dots to reorder, or tap two to swap.</p>
     <div class="teams" id="teams">
@@ -376,7 +381,6 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.docume
 
 <div class="acts off" id="acts"><div>
   <button class="btn" id="undo" disabled aria-label="Undo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 10h-2"/></svg><span class="lbl">Undo</span></button>
-  <button class="btn" id="shuffle"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3l8 8h3M3 14h3l2-2M12 8l2-2h3M15 4l2 2-2 2M15 12l2 2-2 2"/></svg>Shuffle</button>
   <button class="btn btn-wa" id="share">Next: Share</button>
 </div></div>
 
@@ -876,9 +880,30 @@ $('undo').onclick = () => {
   const before = snapRects(); S = hist.pop(); sel = null; render(); animate(before, []);
 };
 /* Shuffle: new random sides from everyone not on the subs bench, sizes kept as even as possible */
+/* Juggle: new random sides. Each name is tossed up in an arc and caught in its new place. */
+function juggleAnimate(before){
+  if (!DUR) return;
+  const rows = [...document.querySelectorAll('#board .row[data-n]')];
+  rows.forEach((el, i) => {
+    const a = before[el.dataset.n]; if (!a) return;
+    const b = el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+    const lift = 70 + Math.min(120, Math.abs(dx) * .35 + Math.abs(dy) * .2), spin = (i % 2 ? 1 : -1) * (6 + (i % 3) * 3);
+    el.style.zIndex = 5;
+    el.animate([
+      {transform:'translate(' + dx + 'px,' + dy + 'px)'},
+      {transform:'translate(' + dx * .5 + 'px,' + (dy * .5 - lift) + 'px) rotate(' + spin + 'deg) scale(1.06)', offset:.45},
+      {transform:'translate(0,6px) rotate(0) scale(.98)', offset:.85},
+      {transform:'none'}
+    ], {duration:700, delay:i * 40, easing:'cubic-bezier(.3,.6,.3,1)', fill:'backwards'}).onfinish = () => el.style.zIndex = '';
+  });
+}
 $('shuffle').onclick = () => {
-  change(() => { const sh = shuffled(S.a.concat(S.b)); S.a = []; S.b = []; sh.forEach((n, i) => S[i % 2 ? 'b' : 'a'].push(n)); });
-  toast('New random sides');
+  const before = snapRects();
+  hist.push(clone(S)); if (hist.length > 50) hist.shift();
+  const sh = shuffled(S.a.concat(S.b)); S.a = []; S.b = []; sh.forEach((n, i) => S[i % 2 ? 'b' : 'a'].push(n));
+  sel = null; render(); juggleAnimate(before);
+  if (DUR) $('shuffle').animate([{transform:'rotate(0)'}, {transform:'rotate(-8deg)'}, {transform:'rotate(8deg)'}, {transform:'none'}], {duration:400});
+  toast('Juggled: new random sides');
 };
 
 /* Side names: tap the name or the pencil to rename */
