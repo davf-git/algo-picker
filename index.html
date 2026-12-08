@@ -128,7 +128,8 @@ h1{margin-bottom:10px}
 .addbox{background:rgba(255,255,255,.45);border:1px solid color-mix(in srgb,var(--c1) 22%,var(--line));border-radius:var(--r-lg);padding:10px 12px 10px}
 .addbox textarea{background:var(--bg)}
 .addrow{display:flex;gap:8px;align-items:stretch}
-.addrow textarea{min-height:46px;height:46px;flex:1}
+.addrow textarea{min-height:70px;height:70px;flex:1;line-height:1.45}
+.lab2{display:block;font-weight:400;font-size:12px;color:var(--ink-3);margin-top:2px}
 .addrow .btn{flex:none}
 .note{font-size:12px;color:var(--ink-3);margin:6px 0 0}
 textarea{display:block;width:100%;min-height:46px;resize:vertical;font:16px/1.45 var(--font);color:var(--ink);background:var(--surface-3);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px}
@@ -308,12 +309,12 @@ try { if (localStorage.getItem('team-picker.theme') === 'light') document.docume
     <div class="legend" id="legend" hidden></div>
     <div class="chips" id="chips" role="group" aria-label="Players"></div>
     <div class="addbox">
-      <label for="names">Add players</label>
+      <label for="names">Add players <span class="lab2">Type one name, or paste a whole list</span></label>
       <div class="addrow">
-        <textarea id="names" rows="1" placeholder="e.g. Sam, Jo, Kez" autocomplete="off" spellcheck="false"></textarea>
+        <textarea id="names" rows="1" placeholder="Sam, Jo, Kez…" autocomplete="off" spellcheck="false"></textarea>
         <button class="btn" id="add">Add</button>
       </div>
-      <p class="note">Names already in the list get selected. New names are added and selected.</p>
+      <p class="note">Copy a list from WhatsApp or anywhere: commas, new lines or both are fine. Names already in the list get selected; new names are added and selected.</p>
     </div>
     <div class="foot">
       <button class="btn" id="cancel" hidden>Cancel</button>
