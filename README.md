@@ -2,7 +2,7 @@
 
 A one-page tool for splitting a group of players into two sides for a kickabout.
 
-1. Tap names in the player list to select who's playing. To add players, type or paste names (commas or new lines) and press **Add**. Names already in the list get selected, and new ones are added and selected. **Edit list** removes names, and offers **Revert to test names** and **Delete all** (tap twice to confirm). The starting list is in `players.js`.
+1. Tap names in the player list to select who's playing. To add players, type or paste names (commas or new lines) and press **Add**. Names already in the list get selected, and new ones are added and selected. **Edit squad** removes names, and offers **Revert to test names** and **Delete all** (tap twice to confirm). The starting list is in `players.js`.
 2. Press **Make teams** to split them at random.
 3. Adjust the sides:
    - Drag a player by the grip (the six dots) to move them to the other side, to a different spot, or to the subs bench.
@@ -28,4 +28,4 @@ In the repo, go to **Settings → Pages**, set the source to **Deploy from a bra
 
 ## Changing the starting list
 
-Edit `players.js`. Each name goes in quotes followed by a comma, and `PRESELECT` sets how many names from the top of the list are ticked on a first visit. Anyone who has used the app before keeps their own saved list until they tap **Edit list → Revert to test names**.
+Edit `players.js`. Each name goes in quotes followed by a comma, and `PRESELECT` sets how many names from the top of the list are ticked on a first visit. Anyone who has used the app before keeps their own saved list until they tap **Edit squad → Revert to test names**.
